@@ -1,6 +1,7 @@
 import hashlib
 import pytest
 
+from jarvis_prime.cli import main
 from jarvis_prime.database import Database
 from jarvis_prime.evidence import register_evidence, verify_evidence
 from jarvis_prime.osint import classify_ip, dns_lookup
@@ -67,3 +68,52 @@ def test_dns_lookup_rejects_url_and_path():
         dns_lookup("https://example.org/path")
     with pytest.raises(ValueError):
         dns_lookup("example.org/path")
+
+
+def test_cli_case_and_record_commands(tmp_path, monkeypatch, capsys):
+    db_path = str(tmp_path / "cli.db")
+    monkeypatch.setattr(
+        "sys.argv",
+        ["jarvis-prime", "case-create", "--title", "CLI Case", "--db", db_path],
+    )
+    main()
+    assert '"case_id": 1' in capsys.readouterr().out
+
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "jarvis-prime", "record-add", "--kind", "domain",
+            "--value", "example.org", "--source", "cli-test",
+            "--case-id", "1", "--db", db_path,
+        ],
+    )
+    main()
+    assert '"record_id": 1' in capsys.readouterr().out
+
+    monkeypatch.setattr(
+        "sys.argv", ["jarvis-prime", "case-list", "--db", db_path]
+    )
+    main()
+    assert "CLI Case" in capsys.readouterr().out
+
+
+def test_cli_evidence_registration_and_verification(tmp_path, monkeypatch, capsys):
+    sample = tmp_path / "evidence.dat"
+    sample.write_bytes(b"forensic sample")
+    db_path = str(tmp_path / "cli.db")
+
+    monkeypatch.setattr(
+        "sys.argv",
+        ["jarvis-prime", "evidence-add", str(sample), "--db", db_path],
+    )
+    main()
+    output = capsys.readouterr().out
+    digest = hashlib.sha256(sample.read_bytes()).hexdigest()
+    assert digest in output
+
+    monkeypatch.setattr(
+        "sys.argv",
+        ["jarvis-prime", "evidence-verify", str(sample), "--sha256", digest],
+    )
+    main()
+    assert '"valid": true' in capsys.readouterr().out
