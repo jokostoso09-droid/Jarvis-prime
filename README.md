@@ -4,10 +4,11 @@ Modular toolkit for **authorized defensive investigations**, passive OSINT, and 
 
 ## Current capabilities
 
-- SQLite case/investigation records with source provenance and audit events.
+- SQLite investigation cases with source provenance and audit events.
+- Intelligence records linked to investigation cases.
 - Evidence registration using streaming SHA-256 hashing and later integrity verification.
 - Passive IP classification (IPv4/IPv6) and DNS address lookup.
-- CLI health check and database initialization.
+- CLI commands for case management, records, evidence, and health checks.
 - GitHub Actions CI for Python 3.10, 3.11, and 3.12.
 
 The project does not perform port scanning, password attacks, authentication attempts, exploitation, or covert collection.
@@ -15,7 +16,7 @@ The project does not perform port scanning, password attacks, authentication att
 ## Requirements
 
 - Python 3.10 or newer
-- Internet access only for DNS lookups and installing packages
+- Internet access for DNS lookups and installing packages
 
 ## Install from source
 
@@ -30,16 +31,27 @@ On Windows PowerShell, activate with `.venv\\Scripts\\Activate.ps1`.
 
 ## Quick start
 
-Initialize a local SQLite database:
+Initialize and check the local database:
 
 ```bash
 jarvis-prime init
+jarvis-prime doctor
 ```
 
-Check the installation:
+Create an investigation case and attach an intelligence record:
 
 ```bash
-jarvis-prime doctor
+jarvis-prime case-create --title "Authorized review" --notes "Approved scope"
+jarvis-prime record-add --kind domain --value example.org --source analyst-note --case-id 1
+jarvis-prime case-list
+jarvis-prime record-list
+```
+
+Register a local evidence file and verify its integrity:
+
+```bash
+jarvis-prime evidence-add ./evidence/sample.bin --case-id 1
+jarvis-prime evidence-verify ./evidence/sample.bin --sha256 YOUR_SHA256
 ```
 
 Run a passive DNS address lookup:
@@ -63,10 +75,7 @@ from jarvis_prime.evidence import register_evidence, verify_evidence
 db = Database("data/case.db")
 case_id = db.create_investigation("Authorized review", "Scope approved")
 record_id = db.add_record(
-    "domain",
-    "example.org",
-    "analyst-note",
-    investigation_id=case_id,
+    "domain", "example.org", "analyst-note", investigation_id=case_id
 )
 evidence = register_evidence(db, "evidence/sample.bin", case_id)
 assert verify_evidence("evidence/sample.bin", evidence["sha256"])
