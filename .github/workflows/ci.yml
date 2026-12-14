@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: jarvis-prime-ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   test:
     name: Install and test
