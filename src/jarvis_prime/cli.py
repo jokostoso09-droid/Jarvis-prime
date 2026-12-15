@@ -156,7 +156,7 @@ def interactive_menu():
                 value = input(f"{prompt} [{example}]: ").strip() or example
                 approval = input('Ketik "I OWN OR AM AUTHORIZED" untuk lanjut: ').strip()
             except (EOFError, KeyboardInterrupt):
-                print("\\nDibatalkan.")
+                print("\nDibatalkan.")
                 continue
             args.extend([value, "--authorized", "--confirm", approval])
         elif command == "evidence-verify":
@@ -207,6 +207,38 @@ def interactive_menu():
             input("\nTekan Enter untuk kembali ke menu...")
         except (EOFError, KeyboardInterrupt):
             return
+
+
+def _print_result(result):
+    """Render concise workflow/tool summaries before the full structured data."""
+    cyan, green, yellow, reset = "\033[96m", "\033[92m", "\033[93m", "\033[0m"
+    if isinstance(result, dict) and "external_tools" in result:
+        print(cyan + "\nJARVIS PRIME // EXTERNAL TOOL STATUS" + reset)
+        for tool in result["external_tools"]:
+            state = green + "READY" + reset if tool["installed"] else yellow + "NOT INSTALLED" + reset
+            print(f"  {tool['key']:<12} {state:<22} {tool['purpose']}")
+        return
+    if isinstance(result, dict) and "install_command" in result:
+        print(cyan + "\nJARVIS PRIME // OPTIONAL TOOL INSTALLER" + reset)
+        for tool in result["tools"]:
+            print(f"  [{'x' if tool['installed'] else ' '}] {tool['key']}")
+        print("\nPerintah untuk platform ini:\n" + green + result["install_command"] + reset)
+        print("\nJalankan perintah tersebut sendiri setelah memeriksa paket yang akan dipasang.")
+        return
+    if isinstance(result, dict) and "workflow" in result:
+        state = green + result["status"] + reset if result["status"] == "COMPLETED" else yellow + result["status"] + reset
+        print(cyan + f"\nJARVIS PRIME // {result['workflow'].upper()}" + reset)
+        print(f"  TARGET : {result['target']}")
+        print(f"  STATUS : {state}")
+        print("  MODULES:")
+        for name in result.get("modules_run", []):
+            if name in result.get("errors", {}):
+                print(f"    [WARN] {name}: {result['errors'][name].get('error', 'unavailable')}")
+            else:
+                print(f"    [ OK ] {name}")
+        print("\n  RINGKASAN DETAIL")
+    print(cyan + "\nJARVIS PRIME // RESULT" + reset)
+    print(json.dumps(result, indent=2, ensure_ascii=False, default=str))
 
 def main(argv=None):
     if argv is None and len(sys.argv) == 1:
@@ -290,7 +322,7 @@ def main(argv=None):
             elif args.command == "record-list": result = db.list_records(args.limit)
             elif args.command == "evidence-add": result = register_evidence(db,args.path,args.case_id)
             else: return
-        print(json.dumps(result, indent=2, default=str))
+        _print_result(result)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 
