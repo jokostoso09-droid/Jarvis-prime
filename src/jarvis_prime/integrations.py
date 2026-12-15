@@ -76,3 +76,60 @@ def install_hints() -> dict:
     else: command = "Install Nmap, WHOIS, ExifTool, jq and OpenSSL with your OS package manager."
     return {"tools": tool_catalog(), "install_command": command,
             "note": "JARVIS core runs without optional binaries. No exploit, credential-attack, or traffic-interception frameworks are installed."}
+
+
+def whois_lookup(value: str) -> dict:
+    """Run a bounded WHOIS lookup for one public domain or globally routable IP."""
+    item = value.strip()
+    if not item or len(item) > 253 or any(ch in item for ch in "/\\ \t\r\n@"):
+        raise ValueError("Masukkan satu domain atau IP publik, bukan URL/email.")
+    try:
+        address = ipaddress.ip_address(item)
+        if not address.is_global:
+            raise ValueError("WHOIS IP lookup hanya menerima IP global.")
+        query = address.compressed
+    except ValueError as ip_error:
+        if "hanya menerima" in str(ip_error):
+            raise
+        query = _validate_single_host(item)
+    binary = shutil.which("whois")
+    if not binary:
+        raise ValueError("WHOIS belum terpasang. Lihat setup-tools.")
+    try:
+        completed = subprocess.run([binary, query], capture_output=True, text=True, timeout=25, check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("WHOIS lookup melewati batas waktu 25 detik.") from exc
+    output = (completed.stdout or completed.stderr or "").strip()
+    if not output:
+        raise ValueError("WHOIS provider tidak mengembalikan data.")
+    return {"tool": "whois", "query": query, "status": "COMPLETED" if completed.returncode == 0 else "COMPLETED_WITH_WARNINGS",
+            "output": output[:64000], "truncated": len(output) > 64000,
+            "note": "WHOIS text is registry-provided and may be redacted, stale, or inaccurate; it does not prove identity or current control."}
+
+
+def exiftool_metadata(path: str) -> dict:
+    """Extract metadata from a local file only, using ExifTool JSON output."""
+    from pathlib import Path
+    target = Path(path).expanduser()
+    if not target.is_file():
+        raise ValueError("File lokal tidak ditemukan.")
+    binary = shutil.which("exiftool")
+    if not binary:
+        raise ValueError("ExifTool belum terpasang. Gunakan metadata bawaan dengan Pillow atau lihat setup-tools.")
+    try:
+        completed = subprocess.run([binary, "-json", "--", str(target)], capture_output=True, text=True, timeout=20, check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("ExifTool melewati batas waktu 20 detik.") from exc
+    if completed.returncode != 0:
+        raise ValueError((completed.stderr or "ExifTool gagal").strip()[:1000])
+    import json
+    try:
+        rows = json.loads(completed.stdout)
+    except json.JSONDecodeError as exc:
+        raise ValueError("ExifTool menghasilkan JSON tidak valid.") from exc
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("ExifTool tidak mengembalikan metadata.")
+    metadata = rows[0]
+    gps = any(key.startswith("GPS") for key in metadata)
+    return {"file": target.name, "tool": "exiftool", "metadata": metadata, "gps_metadata_present": gps,
+            "note": "Metadata dapat dihapus atau dimanipulasi; EXIF bukan bukti tunggal lokasi/waktu pengambilan."}
