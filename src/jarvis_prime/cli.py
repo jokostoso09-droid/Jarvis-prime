@@ -6,7 +6,7 @@ from .database import Database
 from .evidence import register_evidence, verify_evidence
 from .osint import dns_lookup
 from .web_audit import audit_website
-from .intelligence import dns_records, email_domain_check, image_metadata, ip_intelligence, tls_inspect, triage_indicator
+from .intelligence import dns_records, email_domain_check, image_metadata, ip_intelligence, tls_inspect, triage_indicator\nfrom .engine import engine_status
 
 def _dbarg(parser):
     parser.add_argument("--db", default="data/jarvis_prime.db", help="SQLite database path")
@@ -24,7 +24,7 @@ def main():
     parser = argparse.ArgumentParser(prog="jarvis-prime")
     sub = parser.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init", help="initialize local database"); _dbarg(init)
-    doctor = sub.add_parser("doctor", help="check local core and optional modules"); _dbarg(doctor)
+    doctor = sub.add_parser("doctor", help="check local core and optional modules"); _dbarg(doctor)\n    sub.add_parser("modules", help="show registered core modules and readiness")
     dns = sub.add_parser("dns", help="passive A/AAAA lookup"); dns.add_argument("hostname")
     dnsx = sub.add_parser("dns-records", help="query A/AAAA/MX/NS/TXT/CNAME records"); dnsx.add_argument("hostname")
     ipinfo = sub.add_parser("ip-info", help="approximate public IP location and ASN"); ipinfo.add_argument("address")
@@ -42,7 +42,7 @@ def main():
     ev = sub.add_parser("evidence-verify", help="verify a file against SHA-256"); ev.add_argument("path"); ev.add_argument("--sha256", required=True)
     args = parser.parse_args()
     try:
-        if args.command == "dns": result = dns_lookup(args.hostname)
+        if args.command == "modules": result = engine_status()\n        elif args.command == "dns": result = dns_lookup(args.hostname)
         elif args.command == "dns-records": result = dns_records(args.hostname)
         elif args.command == "ip-info": result = ip_intelligence(args.address)
         elif args.command == "tls-check": result = tls_inspect(args.hostname, args.port)
