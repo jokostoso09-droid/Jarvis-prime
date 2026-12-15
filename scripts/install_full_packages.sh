@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+export DEBIAN_FRONTEND=noninteractive
+ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+say(){ printf '\n[JARVIS INSTALL] %s\n' "$*"; }
+fail(){ printf '[ERROR] %s\n' "$*" >&2; exit 1; }
+if [[ -n "\${PREFIX:-}" && "$PREFIX" == *com.termux* ]]; then
+  OS=termux; BIN_DIR="$PREFIX/bin"
+else
+  case "$(uname -s)" in
+    Linux) OS=linux; BIN_DIR=/usr/local/bin
+      if [[ -r /etc/os-release ]]; then . /etc/os-release; fi ;;
+    Darwin) OS=macos; BIN_DIR=/usr/local/bin ;;
+    *) fail "OS tidak didukung." ;;
+  esac
+fi
+say "Platform terdeteksi: $OS"
+if [[ "$OS" == linux ]]; then
+  command -v apt-get >/dev/null || fail "Installer full package membutuhkan Debian/Ubuntu/Kali apt."
+  if [[ $EUID -ne 0 ]]; then SUDO=sudo; else SUDO=""; fi
+  $SUDO apt-get update -y
+  SYSTEM_PACKAGES=(git python3 python3-venv python3-pip build-essential libpcap-dev libssl-dev
+    nmap netcat-openbsd traceroute dnsutils whois tshark whatweb nikto gobuster ffuf
+    libimage-exiftool-perl yara binwalk foremost clamav sleuthkit)
+  for package in "\${SYSTEM_PACKAGES[@]}"; do
+    say "Installing $package"
+    if ! $SUDO apt-get install -y "$package"; then say "SKIP: package $package unavailable in configured repositories."; fi
+  done
+elif [[ "$OS" == termux ]]; then
+  command -v pkg >/dev/null || fail "pkg tidak ditemukan; gunakan Termux resmi."
+  pkg update -y
+  TERMUX_PACKAGES=(git python clang make libpcap openssl nmap netcat-openbsd traceroute dnsutils whois exiftool yara binwalk clamav)
+  for package in "\${TERMUX_PACKAGES[@]}"; do
+    say "Installing $package"
+    pkg install -y "$package" || say "SKIP: $package tidak tersedia pada repository Termux aktif."
+  done
+else
+  command -v brew >/dev/null || fail "Install Homebrew terlebih dahulu untuk macOS."
+  brew update
+  for package in git python nmap whois exiftool yara binwalk clamav; do
+    brew install "$package" || say "SKIP: $package tidak tersedia."
+  done
+fi
+PYTHON_BIN="$(command -v python3 || command -v python)"
+"$PYTHON_BIN" -m venv "$ROOT/.venv" || {
+  if [[ "$OS" == termux ]]; then "$PYTHON_BIN" -m pip install --upgrade pip; else fail "Gagal membuat virtualenv."; fi
+}
+VENV="$ROOT/.venv/bin/python"
+"$VENV" -m pip install --upgrade pip setuptools wheel
+"$VENV" -m pip install -r "$ROOT/requirements.txt"
+"$VENV" -m pip install sherlock-project maigret holehe theHarvester volatility3
+if command -v freshclam >/dev/null 2>&1; then
+  say "Memulai update signature ClamAV secara background"
+  mkdir -p "$ROOT/data"
+  nohup freshclam --quiet >"$ROOT/data/freshclam.log" 2>&1 </dev/null &
+fi
+mkdir -p "$BIN_DIR"
+cat > "$BIN_DIR/jarvis" <<EOF
+#!/usr/bin/env bash
+exec "$VENV" "$ROOT/main.py" "\$@"
+EOF
+chmod 755 "$BIN_DIR/jarvis" "$ROOT/scripts/install_full_packages.sh" "$ROOT/main.py"
+if [[ "$OS" == termux ]]; then
+  ln -sf "$BIN_DIR/jarvis" "$BIN_DIR/jarvis-prime"
+else
+  if [[ ! -w "$BIN_DIR" ]]; then say "Tidak dapat menulis $BIN_DIR; membuat launcher di ~/.local/bin"; BIN_DIR="$HOME/.local/bin"; mkdir -p "$BIN_DIR"; fi
+  cat > "$BIN_DIR/jarvis-prime" <<EOF
+#!/usr/bin/env bash
+exec "$VENV" "$ROOT/main.py" "\$@"
+EOF
+  chmod 755 "$BIN_DIR/jarvis-prime"
+fi
+say "Memeriksa aplikasi"
+"$VENV" "$ROOT/main.py" --check
+say "Selesai. Jalankan: jarvis"
