@@ -64,3 +64,24 @@ def test_install_hints_returns_detected_tools_and_command(monkeypatch):
     result = integrations.install_hints()
     assert "brew install" in result["install_command"]
     assert {item["key"] for item in result["tools"]} >= {"nmap", "whois", "exiftool"}
+
+
+def test_optional_install_requires_exact_confirmation(monkeypatch):
+    called = []
+    monkeypatch.setattr(integrations.subprocess, "run", lambda *a, **k: called.append(a))
+    with pytest.raises(ValueError, match="konfirmasi"):
+        integrations.install_optional_tools("yes")
+    assert called == []
+
+
+def test_optional_install_termux_executes_package_manager(monkeypatch):
+    monkeypatch.setenv("PREFIX", "/data/data/com.termux/files/usr")
+    commands = []
+    def fake_run(command, **kwargs):
+        commands.append(command)
+        return subprocess.CompletedProcess(command, 0, "ok", "")
+    monkeypatch.setattr(integrations.subprocess, "run", fake_run)
+    result = integrations.install_optional_tools("INSTALL OPTIONAL TOOLS")
+    assert result["status"] == "INSTALL_COMMANDS_COMPLETED"
+    assert commands[0][:3] == ["pkg", "update", "-y"]
+    assert commands[1][:3] == ["pkg", "install", "-y"]
