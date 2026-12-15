@@ -50,10 +50,10 @@ The launcher is placed in \`$HOME/.local/bin\`. If needed, add it to zsh PATH:
     cd Jarvis-prime
     python3 -m venv .venv
     .venv/bin/python -m pip install --upgrade pip
-    .venv/bin/python -m pip install -e ".[web,intel]"
+    .venv/bin/python -m pip install -e ".[intel]"
     .venv/bin/python -m jarvis_prime.cli init
     .venv/bin/python -m jarvis_prime.cli doctor
-    .venv/bin/python -m jarvis_prime.cli serve
+    .venv/bin/python -m jarvis_prime.cli menu
 
 ## GitHub Codespaces
 
@@ -73,7 +73,7 @@ Start: \`jarvis-prime serve\`. Stop with Ctrl+C.
 
     cd ~/JARVIS-PRIME
     git pull --ff-only
-    .venv/bin/python -m pip install --upgrade -e ".[web,intel]"
+    .venv/bin/python -m pip install --upgrade -e ".[intel]"
     jarvis-prime doctor
 
 ## Troubleshooting
