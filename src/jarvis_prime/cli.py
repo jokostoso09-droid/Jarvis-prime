@@ -1,6 +1,6 @@
 """Command line interface for JARVIS PRIME."""
 from __future__ import annotations
-import argparse, json, os
+import argparse, json, os, sys
 from pathlib import Path
 from . import __version__
 from .database import Database
@@ -22,12 +22,106 @@ def _optional_status():
             status[package] = "not installed (install jarvis-prime[intel])"
     return status
 
-def main():
+def _banner():
+    cyan, green, reset = "\033[96m", "\033[92m", "\033[0m"
+    print(cyan + r"""
+     ██╗ █████╗ ██████╗ ██╗   ██╗██╗███████╗
+     ██║██╔══██╗██╔══██╗██║   ██║██║██╔════╝
+     ██║███████║██████╔╝██║   ██║██║███████╗
+██   ██║██╔══██║██╔══██╗╚██╗ ██╔╝██║╚════██║
+╚█████╔╝██║  ██║██║  ██║ ╚████╔╝ ██║███████║
+ ╚════╝ ╚═╝  ╚═╝╚═╝  ╚═╝  ╚═══╝  ╚═╝╚══════╝
+                 P R I M E
+""" + reset)
+    print(cyan + " J.A.R.V.I.S. | SEC-OPS TERMINAL" + reset)
+    print(green + " CORE: ONLINE | MODE: DEFENSIVE / PASSIVE-FIRST" + reset)
+    print(cyan + " DNS | RDAP | TLS | WEB AUDIT | FORENSICS | CASES" + reset)
+    print("─" * 64)
+
+
+def interactive_menu():
+    """Native terminal menu; dispatches only registered JARVIS commands."""
+    actions = {
+        "1": ("dns-records", "Domain"),
+        "2": ("ip-info", "Public IP"),
+        "3": ("rdap", "Domain or public IP"),
+        "4": ("dnssec-check", "Domain"),
+        "5": ("tls-check", "Hostname"),
+        "6": ("reverse-dns", "Public IP"),
+        "7": ("web-audit", "Authorized URL"),
+        "8": ("email-check", "Email address"),
+        "9": ("ioc-triage", "IP, domain, URL or SHA-256"),
+        "10": ("metadata", "Local image path"),
+        "11": ("case-list", None),
+        "12": ("case-create", "Case title"),
+        "13": ("record-list", None),
+        "14": ("doctor", None),
+        "15": ("modules", None),
+        "16": ("serve", None),
+    }
+    while True:
+        _banner()
+        print(" [1] DNS & DOMAIN       [2] IP INTELLIGENCE")
+        print(" [3] RDAP               [4] DNSSEC")
+        print(" [5] TLS                [6] REVERSE DNS")
+        print(" [7] WEBSITE AUDIT      [8] EMAIL CHECK")
+        print(" [9] IOC TRIAGE         [10] IMAGE METADATA")
+        print(" [11] CASE LIST         [12] CREATE CASE")
+        print(" [13] RECORDS           [14] SYSTEM DOCTOR")
+        print(" [15] TOOL MODULES      [16] LOCAL API (OPTIONAL)")
+        print(" [0] EXIT")
+        try:
+            choice = input("\nJARVIS@SEC-OPS > ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            print("\nJARVIS PRIME closed.")
+            return
+        if choice in ("0", "q", "quit", "exit"):
+            print("JARVIS PRIME closed.")
+            return
+        if choice not in actions:
+            print("Pilihan tidak dikenal.")
+            continue
+        command, prompt = actions[choice]
+        args = [command]
+        if prompt:
+            try:
+                value = input(f"{prompt}: ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print("\nDibatalkan.")
+                continue
+            if not value:
+                print("Input kosong; dibatalkan.")
+                continue
+            if command == "case-create":
+                args.extend(["--title", value, "--notes", input("Catatan (opsional): ").strip()])
+            else:
+                args.append(value)
+        try:
+            main(args)
+        except (KeyboardInterrupt, EOFError):
+            print("\nOperasi dibatalkan.")
+        except SystemExit as exc:
+            if exc.code not in (0, None):
+                print(f"Perintah selesai dengan kode {exc.code}.")
+        if choice == "16":
+            return
+        try:
+            input("\nTekan Enter untuk kembali ke menu...")
+        except (EOFError, KeyboardInterrupt):
+            return
+
+
+def main(argv=None):
+    if argv is None and len(sys.argv) == 1:
+        interactive_menu()
+        return
     parser = argparse.ArgumentParser(prog="jarvis-prime")
     sub = parser.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init", help="initialize local database"); _dbarg(init)
     doctor = sub.add_parser("doctor", help="check local core and optional modules"); _dbarg(doctor)
     sub.add_parser("modules", help="show registered core modules and readiness")
+    sub.add_parser("menu", help="open interactive terminal menu")
+    sub.add_parser("tools", help="list tools in the unified suite")
     dns = sub.add_parser("dns", help="passive A/AAAA lookup"); dns.add_argument("hostname")
     dnsx = sub.add_parser("dns-records", help="query A/AAAA/MX/NS/TXT/CNAME records"); dnsx.add_argument("hostname")
     ipinfo = sub.add_parser("ip-info", help="approximate public IP location and ASN"); ipinfo.add_argument("address")
@@ -47,9 +141,11 @@ def main():
     rl = sub.add_parser("record-list", help="list intelligence records"); rl.add_argument("--limit", type=int, default=100); _dbarg(rl)
     ea = sub.add_parser("evidence-add", help="register a file by SHA-256"); ea.add_argument("path"); ea.add_argument("--case-id", type=int); _dbarg(ea)
     ev = sub.add_parser("evidence-verify", help="verify a file against SHA-256"); ev.add_argument("path"); ev.add_argument("--sha256", required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.command == "menu":
+        interactive_menu(); return
     try:
-        if args.command == "modules": result = engine_status()
+        if args.command in ("modules", "tools"): result = engine_status()
         elif args.command == "dns": result = dns_lookup(args.hostname)
         elif args.command == "dns-records": result = dns_records(args.hostname)
         elif args.command == "ip-info": result = ip_intelligence(args.address)
