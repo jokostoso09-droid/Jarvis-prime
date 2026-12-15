@@ -38,3 +38,12 @@ def test_export_formats(tmp_path):
     assert all(p.is_file() and p.stat().st_size>0 for p in paths)
     html=(tmp_path/"exports"/"jarvis_sessions.html").read_text()
     assert "actual captured output" in html
+
+
+def test_assessment_and_export_commands_are_available():
+    domain = main.build_parser().parse_args(["assess-domain", "example.org"])
+    assert domain.command == "assess-domain" and domain.target == "example.org"
+    ip = main.build_parser().parse_args(["assess-ip", "8.8.8.8"])
+    assert ip.command == "assess-ip" and ip.target == "8.8.8.8"
+    export = main.build_parser().parse_args(["export", "--directory", "reports"])
+    assert export.command == "export" and export.directory == "reports"
