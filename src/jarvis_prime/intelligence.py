@@ -277,7 +277,7 @@ def domain_mail_posture(hostname: str) -> dict:
     dmarc_records = [record for record in dmarc if "v=dmarc1" in record.lower()]
     policies = []
     for record in dmarc_records:
-        match = re.search(r"(?:^|;)\\s*p\\s*=\\s*(none|quarantine|reject)(?:;|$)", record, re.I)
+        match = re.search(r"(?:^|;)\s*p\s*=\s*(none|quarantine|reject)(?:;|$)", record, re.I)
         policies.append(match.group(1).lower() if match else "UNPARSED")
     return {
         "domain": host,
