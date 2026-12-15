@@ -50,7 +50,7 @@ VENV="$ROOT/.venv/bin/python"
 if ! "$VENV" -m pip install -r "$ROOT/requirements.txt"; then
   say "Bulk requirements install failed; retrying packages individually for platform compatibility."
   while IFS= read -r requirement; do
-    [[ -z "$requirement" || "$requirement" == \\#* ]] && continue
+    case "$requirement" in ""|"#"*) continue ;; esac
     "$VENV" -m pip install "$requirement" || say "MISSING: Python dependency $requirement could not be built on this platform."
   done < "$ROOT/requirements.txt"
 fi
