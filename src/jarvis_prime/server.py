@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from . import __version__
 from .database import Database
 from .osint import classify_ip, dns_lookup
+from .web_audit import audit_website
 
 WEB = Path(__file__).resolve().parent / "web"
 db = Database(os.environ.get("JARVIS_PRIME_DB", "data/jarvis_prime.db"))
@@ -26,6 +27,9 @@ class RecordInput(BaseModel):
     source: str = Field(min_length=1, max_length=512)
     case_id: int | None = Field(default=None, ge=1)
 
+class WebsiteAuditInput(BaseModel):
+    url: str = Field(min_length=8, max_length=2048)
+
 @app.get("/", include_in_schema=False)
 def dashboard():
     return FileResponse(WEB / "index.html")
@@ -33,7 +37,7 @@ def dashboard():
 @app.get("/api/status")
 def status():
     return {"status":"ok","name":"JARVIS PRIME","version":__version__,
-            "database":str(db.path),"modules":["cases","records","dns","ip","url-check","evidence-core"]}
+            "database":str(db.path),"modules":["cases","records","dns","ip","url-check","website-audit","evidence-core"]}
 
 @app.get("/api/cases")
 def cases():
@@ -57,8 +61,7 @@ def records():
 @app.post("/api/records", status_code=201)
 def create_record(payload: RecordInput):
     try:
-        record_id=db.add_record(payload.kind,payload.value,payload.source,
-                                investigation_id=payload.case_id)
+        record_id=db.add_record(payload.kind,payload.value,payload.source,investigation_id=payload.case_id)
     except ValueError as exc:
         raise HTTPException(400,str(exc)) from exc
     except Exception as exc:
@@ -78,6 +81,14 @@ def osint_ip(address: str):
         return classify_ip(address)
     except ValueError as exc:
         raise HTTPException(400,"Invalid IPv4 or IPv6 address") from exc
+
+@app.post("/api/web-audit")
+def web_audit(payload: WebsiteAuditInput):
+    """Run a bounded, low-impact configuration review on an authorized public website."""
+    try:
+        return audit_website(payload.url)
+    except (ValueError,OSError) as exc:
+        raise HTTPException(400,str(exc)) from exc
 
 @app.get("/api/osint/url")
 def osint_url(url: str):
@@ -104,11 +115,8 @@ def osint_url(url: str):
 def audit_events():
     with db.connect() as conn:
         rows=conn.execute("SELECT id,action,detail_json,created_at FROM audit_events ORDER BY id DESC LIMIT 100").fetchall()
-    return {"items":[{"id":r["id"],"action":r["action"],
-        "detail":json.loads(r["detail_json"]),"created_at":r["created_at"]} for r in rows]}
+    return {"items":[{"id":r["id"],"action":r["action"],"detail":json.loads(r["detail_json"]),"created_at":r["created_at"]} for r in rows]}
 
 def run():
     import uvicorn
-    uvicorn.run("jarvis_prime.server:app",
-        host=os.environ.get("JARVIS_PRIME_HOST","127.0.0.1"),
-        port=int(os.environ.get("JARVIS_PRIME_PORT","8000")),reload=False)
+    uvicorn.run("jarvis_prime.server:app",host=os.environ.get("JARVIS_PRIME_HOST","127.0.0.1"),port=int(os.environ.get("JARVIS_PRIME_PORT","8000")),reload=False)
