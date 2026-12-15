@@ -1,99 +1,147 @@
 # JARVIS PRIME
 
-Modular toolkit for **authorized defensive investigations**, passive OSINT, and digital-evidence integrity.
+**Open-source defensive website security and digital investigation toolkit.** JARVIS PRIME is designed for learning, authorized website configuration checks, passive OSINT, and local digital-evidence integrity.
 
-## Current capabilities
+> Only test websites you own or have explicit permission to assess. The website audit currently makes one bounded HTTP GET request and does not crawl or exploit the target.
 
-- SQLite investigation cases with source provenance and audit events.
-- Intelligence records linked to investigation cases.
-- Evidence registration using streaming SHA-256 hashing and later integrity verification.
-- Passive IP classification (IPv4/IPv6) and DNS address lookup.
-- CLI commands for case management, records, evidence, and health checks.
-- GitHub Actions CI for Python 3.10, 3.11, and 3.12.
+## Features
 
-The project does not perform port scanning, password attacks, authentication attempts, exploitation, or covert collection.
+### Website security review
+- HTTPS usage check.
+- HTTP security headers: HSTS, Content-Security-Policy, X-Content-Type-Options, clickjacking protection, Referrer-Policy, and Permissions-Policy.
+- Cookie attribute review: Secure, HttpOnly, and SameSite.
+- Server and X-Powered-By information disclosure review.
+- Evidence-oriented JSON output with timestamp, response status, and remediation suggestions.
+- Conservative limits: one page request, 10-second timeout, maximum 1 MiB response read, and no automatic redirect following.
 
-## Requirements
+### Passive OSINT and investigation
+- IPv4/IPv6 classification and passive DNS lookup.
+- Local URL structure parser (does not visit the URL).
+- Investigation cases, source-attributed intelligence records, and append-only audit events.
+- Digital evidence registration and SHA-256 integrity verification.
 
-- Python 3.10 or newer
-- Internet access for DNS lookups and installing packages
+### Interfaces
+- CLI for Termux, Linux, macOS, Windows, and Codespaces.
+- Optional local web dashboard and JSON API.
+- Interactive API documentation at `/docs`.
+- GitHub Actions test workflow.
 
-## Install from source
+## Installation
+
+### Termux (Android)
+Open Termux and run:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[test]"
+pkg update -y && pkg install -y git python
+git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
+cd Jarvis-prime
+python -m pip install -e ".[web,test]"
+jarvis-prime init
 ```
 
-On Windows PowerShell, activate with `.venv\\Scripts\\Activate.ps1`.
+To use the dashboard:
 
-## Quick start
+```bash
+jarvis-prime serve
+```
 
-Initialize and check the local database:
+Open `http://127.0.0.1:8000` in your Android browser.
+
+Alternative installer after downloading the repository:
+
+```bash
+bash scripts/install-termux.sh
+```
+
+### GitHub Codespaces
+1. Open the repository and choose **Code → Codespaces → Create codespace on main**.
+2. Wait for the devcontainer to install dependencies.
+3. In the terminal, run:
 
 ```bash
 jarvis-prime init
+jarvis-prime serve --host 0.0.0.0 --port 8000
+```
+
+4. Open port 8000 from the Codespaces **Ports** tab. Keep the forwarded port private; the development dashboard has no login system.
+
+### Linux / macOS
+```bash
+git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
+cd Jarvis-prime
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[web,test]"
+jarvis-prime init
+```
+
+### Windows PowerShell
+```powershell
+git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
+cd Jarvis-prime
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -e ".[web,test]"
+jarvis-prime init
+```
+
+## Website audit examples
+
+Review a website only with permission:
+
+```bash
+jarvis-prime web-audit https://your-authorized-domain.example
+```
+
+The command prints JSON with each finding marked PASS, REVIEW, RISK, INFO, or ERROR. It is a lightweight configuration review, not a full penetration test. A missing header alone does not prove an exploitable vulnerability.
+
+Dashboard mode:
+
+```bash
+jarvis-prime serve
+```
+
+Then visit `http://127.0.0.1:8000`. The dashboard provides case management, intelligence records, DNS/IP checks, URL parsing, and audit history. The CLI website audit is available separately.
+
+## Other commands
+
+```bash
 jarvis-prime doctor
-```
-
-Create an investigation case and attach an intelligence record:
-
-```bash
+jarvis-prime dns example.org
 jarvis-prime case-create --title "Authorized review" --notes "Approved scope"
-jarvis-prime record-add --kind domain --value example.org --source analyst-note --case-id 1
 jarvis-prime case-list
+jarvis-prime record-add --kind domain --value example.org --source "Analyst note" --case-id 1
 jarvis-prime record-list
-```
-
-Register a local evidence file and verify its integrity:
-
-```bash
 jarvis-prime evidence-add ./evidence/sample.bin --case-id 1
 jarvis-prime evidence-verify ./evidence/sample.bin --sha256 YOUR_SHA256
 ```
 
-Run a passive DNS address lookup:
+## Development and tests
 
 ```bash
-jarvis-prime dns example.org
-```
-
-Run tests:
-
-```bash
+python -m pip install -e ".[web,test]"
+python -m compileall -q src tests
 python -m pytest -q
 ```
 
-## Python API example
+## Roadmap
 
-```python
-from jarvis_prime.database import Database
-from jarvis_prime.evidence import register_evidence, verify_evidence
+- [x] Investigation database, provenance, and audit events
+- [x] SHA-256 evidence registration and verification
+- [x] Passive DNS and IP classification
+- [x] Initial single-page website configuration audit
+- [x] Local dashboard and JSON API
+- [ ] TLS certificate expiry and protocol review
+- [ ] robots.txt and security.txt review
+- [ ] Exportable HTML/JSON/PDF assessment reports
+- [ ] Expanded unit and integration tests across platforms
+- [ ] Release packages and signed checksums
 
-db = Database("data/case.db")
-case_id = db.create_investigation("Authorized review", "Scope approved")
-record_id = db.add_record(
-    "domain", "example.org", "analyst-note", investigation_id=case_id
-)
-evidence = register_evidence(db, "evidence/sample.bin", case_id)
-assert verify_evidence("evidence/sample.bin", evidence["sha256"])
-print({"case_id": case_id, "record_id": record_id, "evidence": evidence})
-```
+## Safety boundaries
 
-## CI
+JARVIS PRIME does not include credential theft, password spraying, brute force, stealth scanning, exploit automation, malware, or unauthorized data extraction. The website audit rejects hostnames resolving to non-public IP addresses, does not follow redirects, and performs only a single bounded request. Do not expose the unauthenticated development dashboard to the public internet.
 
-Every push to `main`, pull request to `main`, or manual workflow dispatch runs:
+## License
 
-1. Python environment setup.
-2. Package installation.
-3. Source compilation.
-4. Pytest suite.
-5. CLI database health check.
-
-See the [Actions page](https://github.com/jokostoso09-droid/Jarvis-prime/actions) for actual run results. A workflow being present does not mean its tests have passed; check the run status.
-
-## Responsible use
-
-Use only on systems, data, and evidence you own or are explicitly authorized to examine. Respect privacy, applicable law, and the defined investigation scope.
+MIT. See [LICENSE](LICENSE).
