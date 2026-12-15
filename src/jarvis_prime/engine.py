@@ -1,7 +1,7 @@
 """JARVIS PRIME core engine: module registry and runtime capability discovery."""
 from __future__ import annotations
 from dataclasses import asdict, dataclass
-from importlib.util import find_spec
+from importlib.util import find_spec\nfrom . import __version__
 
 @dataclass(frozen=True)
 class ModuleSpec:
@@ -42,7 +42,7 @@ def engine_status() -> dict:
     return {
         "name": "JARVIS PRIME",
         "engine": "CORE",
-        "version": "0.6.0",
+        "version": __version__,
         "modules_total": len(rows),
         "modules_ready": sum(row["status"] == "READY" for row in rows),
         "modules": rows,
