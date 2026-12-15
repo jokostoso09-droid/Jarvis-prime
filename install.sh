@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 REPO_URL="https://github.com/jokostoso09-droid/Jarvis-prime.git"
-INSTALL_DIR="\${JARVIS_PRIME_HOME:-$HOME/JARVIS-PRIME}"
+INSTALL_DIR="${JARVIS_PRIME_HOME:-$HOME/JARVIS-PRIME}"
 say() { printf '[JARVIS PRIME] %s\n' "$*"; }
 fail() { printf '[ERROR] %s\n' "$*" >&2; exit 1; }
 detect_platform() {
-  if [[ -n "\${PREFIX:-}" && "$PREFIX" == *com.termux* ]]; then PLATFORM="termux"; return; fi
+  if [[ -n "${PREFIX:-}" && "$PREFIX" == *com.termux* ]]; then PLATFORM="termux"; return; fi
   case "$(uname -s)" in
     Linux)
       PLATFORM="linux"
       if [[ -r /etc/os-release ]]; then
         . /etc/os-release
-        DISTRO="\${ID:-linux}"
-        if [[ " \${ID_LIKE:-} " == *" debian "* || "$DISTRO" == "kali" || "$DISTRO" == "ubuntu" || "$DISTRO" == "debian" ]]; then DISTRO_FAMILY="debian"
-        elif [[ " \${ID_LIKE:-} " == *" rhel "* || "$DISTRO" == "fedora" || "$DISTRO" == "rhel" || "$DISTRO" == "centos" ]]; then DISTRO_FAMILY="rhel"
+        DISTRO="${ID:-linux}"
+        if [[ " ${ID_LIKE:-} " == *" debian "* || "$DISTRO" == "kali" || "$DISTRO" == "ubuntu" || "$DISTRO" == "debian" ]]; then DISTRO_FAMILY="debian"
+        elif [[ " ${ID_LIKE:-} " == *" rhel "* || "$DISTRO" == "fedora" || "$DISTRO" == "rhel" || "$DISTRO" == "centos" ]]; then DISTRO_FAMILY="rhel"
         elif [[ "$DISTRO" == "arch" || "$DISTRO" == "manjaro" ]]; then DISTRO_FAMILY="arch"
         else DISTRO_FAMILY="unknown"; fi
       else DISTRO="unknown"; DISTRO_FAMILY="unknown"; fi
@@ -29,7 +29,7 @@ install_system_dependencies() {
     pkg install -y git python
   fi
   command -v git >/dev/null 2>&1 || {
-    case "\${DISTRO_FAMILY:-}" in
+    case "${DISTRO_FAMILY:-}" in
       debian) fail "Git belum ada. Pasang: sudo apt update && sudo apt install -y git python3 python3-venv" ;;
       rhel) fail "Git belum ada. Pasang: sudo dnf install -y git python3" ;;
       arch) fail "Git belum ada. Pasang: sudo pacman -S --needed git python" ;;
@@ -38,7 +38,7 @@ install_system_dependencies() {
     esac
   }
   if ! command -v python3 >/dev/null 2>&1 && ! command -v python >/dev/null 2>&1; then
-    case "\${DISTRO_FAMILY:-}" in
+    case "${DISTRO_FAMILY:-}" in
       debian) fail "Python belum ada. Pasang: sudo apt install -y python3 python3-venv" ;;
       rhel) fail "Python belum ada. Pasang: sudo dnf install -y python3" ;;
       arch) fail "Python belum ada. Pasang: sudo pacman -S --needed python" ;;
@@ -48,7 +48,7 @@ install_system_dependencies() {
   fi
 }
 detect_platform
-say "Platform: $PLATFORM\${DISTRO:+ ($DISTRO)}"
+say "Platform: $PLATFORM${DISTRO:+ ($DISTRO)}"
 install_system_dependencies
 PYTHON_BIN="$(command -v python3 || command -v python)"
 "$PYTHON_BIN" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' || fail "Diperlukan Python 3.10+. Versi: $("$PYTHON_BIN" --version 2>&1)"
