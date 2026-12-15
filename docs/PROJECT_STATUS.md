@@ -16,7 +16,9 @@ Last reviewed: 2026-12-15
 | Core module registry | Dependency-aware registry and status endpoint | Covered by unit tests and CI |
 | CLI | init, doctor, modules, DNS, TLS, IP, email, metadata, IOC, website audit, cases and evidence | CI tests; device-specific runtime still needs user verification |
 | Local dashboard | Responsive SEC-OPS UI and local FastAPI API | Source committed; dashboard routes depend on optional web extra |
-| DNS intelligence | A/AAAA/MX/NS/TXT/CNAME/CAA via dnspython | Requires optional intel dependencies and network DNS |
+| DNSSEC posture | Public DS/DNSKEY record presence only; no cryptographic chain validation | Unit-tested with mocked DNS data |
+| RDAP registration | Public domain/IP registration data via rdap.org | Unit-tested with mocked provider response; network availability varies |
+| DNS intelligence | A/AAAA/MX/NS/TXT/CNAME/CAA/DS/DNSKEY via dnspython | Requires optional intel dependencies and network DNS |
 | TLS inspection | Public-address validation, one TLS inspection per resolved candidate, certificate details | Covered by tests for private-address rejection |
 | Website audit | Bounded single-page configuration review, cookies, headers, CORS and JSON export | CI passed for the last audited source commit |
 | IP geolocation | Approximate public IP network metadata via ipwho.is | External provider; may be unavailable or rate-limited |
@@ -56,3 +58,11 @@ CAA records are included in `dns-records`; the SPF/DMARC and reverse-DNS tools a
 ## Honest status policy
 
 A module is not described as complete merely because it appears in the menu. Mark it ready only when its implementation exists, dependencies are detected, errors are handled, and tests cover its behavior. Provider-backed information must identify its source and timestamp. Unsupported operations must say so explicitly.
+
+
+## Current development batch — DNSSEC and RDAP
+
+- `jarvis-prime dnssec-check example.org`: observes public DS and DNSKEY records. It does not perform cryptographic DNSSEC validation.
+- `jarvis-prime rdap example.org` and `jarvis-prime rdap 8.8.8.8`: queries public registration data through rdap.org with a bounded 1 MiB response limit.
+- API endpoints: `/api/osint/dnssec?hostname=example.org` and `/api/osint/rdap?value=example.org`.
+- Automated tests cover valid data, malformed input, private IP rejection, and oversized provider responses. Awaiting CI for this commit batch.
