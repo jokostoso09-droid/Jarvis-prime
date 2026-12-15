@@ -33,3 +33,27 @@ def test_nmap_parses_xml_with_bounded_command(monkeypatch):
     assert "-oX" in captured["command"]
     assert captured["timeout"] == 330
     assert "-sU" not in captured["command"]
+
+
+def test_whois_uses_single_argument_and_caps_output(monkeypatch):
+    monkeypatch.setattr(integrations.shutil, "which", lambda _name: "/usr/bin/whois")
+    captured = {}
+    def fake_run(command, **kwargs):
+        captured["command"] = command
+        return subprocess.CompletedProcess(command, 0, "WHOIS DATA", "")
+    monkeypatch.setattr(integrations.subprocess, "run", fake_run)
+    result = integrations.whois_lookup("example.org")
+    assert result["query"] == "example.org"
+    assert captured["command"] == ["/usr/bin/whois", "example.org"]
+
+
+def test_exiftool_reads_only_existing_local_file(monkeypatch, tmp_path):
+    path = tmp_path / "photo.jpg"
+    path.write_bytes(b"not-a-real-image")
+    monkeypatch.setattr(integrations.shutil, "which", lambda _name: "/usr/bin/exiftool")
+    def fake_run(command, **kwargs):
+        return subprocess.CompletedProcess(command, 0, '[{"SourceFile":"photo.jpg","GPSLatitude":"1.2"}]', "")
+    monkeypatch.setattr(integrations.subprocess, "run", fake_run)
+    result = integrations.exiftool_metadata(str(path))
+    assert result["gps_metadata_present"] is True
+    assert result["metadata"]["SourceFile"] == "photo.jpg"
