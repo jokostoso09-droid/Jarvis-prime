@@ -32,7 +32,9 @@ def main():
     dnsx = sub.add_parser("dns-records", help="query A/AAAA/MX/NS/TXT/CNAME records"); dnsx.add_argument("hostname")
     ipinfo = sub.add_parser("ip-info", help="approximate public IP location and ASN"); ipinfo.add_argument("address")
     tls = sub.add_parser("tls-check", help="inspect one TLS certificate and handshake"); tls.add_argument("hostname"); tls.add_argument("--port", type=int, default=443)
-    email = sub.add_parser("email-check", help="validate email syntax and domain MX only"); email.add_argument("address")\n    posture = sub.add_parser("domain-posture", help="review public SPF and DMARC DNS policy"); posture.add_argument("hostname")\n    ptr = sub.add_parser("reverse-dns", help="look up PTR for a public IP"); ptr.add_argument("address")
+    email = sub.add_parser("email-check", help="validate email syntax and domain MX only"); email.add_argument("address")
+    posture = sub.add_parser("domain-posture", help="review public SPF and DMARC DNS policy"); posture.add_argument("hostname")
+    ptr = sub.add_parser("reverse-dns", help="look up PTR for a public IP"); ptr.add_argument("address")
     metadata = sub.add_parser("metadata", help="read EXIF metadata from a local image"); metadata.add_argument("path")
     ioc = sub.add_parser("ioc-triage", help="normalize IP/domain/URL/SHA256 indicator"); ioc.add_argument("indicator")
     web = sub.add_parser("web-audit", help="low-impact authorized website configuration review"); web.add_argument("url"); web.add_argument("--output", help="write JSON report to this file")
@@ -50,7 +52,9 @@ def main():
         elif args.command == "dns-records": result = dns_records(args.hostname)
         elif args.command == "ip-info": result = ip_intelligence(args.address)
         elif args.command == "tls-check": result = tls_inspect(args.hostname, args.port)
-        elif args.command == "email-check": result = email_domain_check(args.address)\n        elif args.command == "domain-posture": result = domain_mail_posture(args.hostname)\n        elif args.command == "reverse-dns": result = reverse_dns_lookup(args.address)
+        elif args.command == "email-check": result = email_domain_check(args.address)
+        elif args.command == "domain-posture": result = domain_mail_posture(args.hostname)
+        elif args.command == "reverse-dns": result = reverse_dns_lookup(args.address)
         elif args.command == "metadata": result = image_metadata(args.path)
         elif args.command == "ioc-triage": result = triage_indicator(args.indicator)
         elif args.command == "web-audit":
@@ -58,7 +62,8 @@ def main():
             if args.output:
                 output_path = Path(args.output).expanduser()
                 output_path.parent.mkdir(parents=True, exist_ok=True)
-                output_path.write_text(json.dumps(result, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
+                output_path.write_text(json.dumps(result, indent=2, ensure_ascii=False, default=str) + "
+", encoding="utf-8")
                 result["report_saved_to"] = str(output_path.resolve())
         elif args.command == "serve":
             os.environ["JARVIS_PRIME_HOST"] = args.host; os.environ["JARVIS_PRIME_PORT"] = str(args.port)
