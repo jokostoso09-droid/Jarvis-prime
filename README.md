@@ -19,7 +19,7 @@
 
 ---
 
-JARVIS PRIME is an open-source toolkit for **cybersecurity learning, authorized website configuration reviews, passive OSINT, and local digital forensics**. Its primary interface is a native interactive terminal HUD (Termux-first), backed by a modular capability registry and a local SQLite case database. An optional localhost API/dashboard is available, but it is not required to use the tools.
+JARVIS PRIME is an open-source toolkit for **cybersecurity learning, authorized website configuration reviews, passive OSINT, and local digital forensics**. Its primary interface is a native interactive terminal HUD (Termux-first), backed by a modular capability registry and a local SQLite case database. The product is terminal-only: no website dashboard or web UI is shipped.
 
 > [!IMPORTANT]
 > Use active website checks only on systems you own or are explicitly authorized to assess. JARVIS PRIME is designed for bounded defensive checks—not exploitation, brute force, stealth, or unauthorized access.
@@ -28,19 +28,19 @@ JARVIS PRIME is an open-source toolkit for **cybersecurity learning, authorized 
 
 | Module | What it does | Interface |
 |---|---|---|
-| IP & Network Intelligence | Public-IP classification and approximate IP network location/ASN | CLI + dashboard |
-| Domain & DNS | A, AAAA, MX, NS, TXT, CNAME, CAA, DS and DNSKEY lookups | CLI + dashboard |
-| DNSSEC Posture | Public DS/DNSKEY record presence; not cryptographic validation | CLI + dashboard |
-| RDAP Registration | Public domain/IP registration data with source attribution | CLI + dashboard |
-| SPF & DMARC Posture | Public email authentication policy presence and enforcement summary | CLI + dashboard |
-| Reverse DNS | PTR lookup for globally routable IP addresses | CLI + dashboard |
-| TLS Inspector | One TLS handshake, certificate issuer/expiry, protocol and cipher | CLI + dashboard |
-| Website Security Audit | HTTPS, security headers, cookie flags, CORS and disclosure review | CLI + dashboard |
-| Email Domain Check | Email syntax and domain MX configuration; no mailbox probing | CLI + dashboard |
+| IP & Network Intelligence | Public-IP classification and approximate IP network location/ASN | CLI |
+| Domain & DNS | A, AAAA, MX, NS, TXT, CNAME, CAA, DS and DNSKEY lookups | CLI |
+| DNSSEC Posture | Public DS/DNSKEY record presence; not cryptographic validation | CLI |
+| RDAP Registration | Public domain/IP registration data with source attribution | CLI |
+| SPF & DMARC Posture | Public email authentication policy presence and enforcement summary | CLI |
+| Reverse DNS | PTR lookup for globally routable IP addresses | CLI |
+| TLS Inspector | One TLS handshake, certificate issuer/expiry, protocol and cipher | CLI |
+| Website Security Audit | HTTPS, security headers, cookie flags, CORS and disclosure review | CLI |
+| Email Domain Check | Email syntax and domain MX configuration; no mailbox probing | CLI |
 | Image Metadata | Local EXIF/GPS metadata extraction | CLI |
 | Digital Forensics | SHA-256 evidence registration and integrity verification | CLI + database |
-| IOC Triage | IP/domain/URL/SHA-256 normalization; no invented reputation verdict | CLI + dashboard |
-| Case Management | SQLite cases, records and audit events | CLI + dashboard |
+| IOC Triage | IP/domain/URL/SHA-256 normalization; no invented reputation verdict | CLI |
+| Case Management | SQLite cases, records and audit events | CLI |
 | GEOINT Map | Map coordinates explicitly supplied by the operator | Dashboard |
 
 **Honest results are a core feature.** A module reports missing dependencies, unavailable providers, or unsupported operations instead of fabricating a successful result. Geolocation is an estimate for an IP network—not a person's live location. EXIF can be absent or altered. A hash match verifies content consistency against a known digest; it does not prove provenance.
@@ -89,7 +89,7 @@ Choose a numbered tool, enter the requested domain/IP/path, and the result is pr
 
     jarvis-prime tools
 
-The optional browser dashboard is separate and is not the main interface.
+The interface stays in your terminal. No browser or local web server is required.
 
 ## Commands
 
@@ -120,22 +120,12 @@ The optional browser dashboard is separate and is not the main interface.
     jarvis-prime evidence-add ./evidence/sample.bin --case-id 1
     jarvis-prime evidence-verify ./evidence/sample.bin --sha256 YOUR_SHA256
 
-## Dashboard and API
-
-- Dashboard: http://127.0.0.1:8000
-- API health: /api/status
-- Module registry: /api/modules
-- Interactive API documentation: /docs
-
-The dashboard uses the local API and displays actual results or explicit errors. Local image metadata and evidence-file operations remain CLI-based because a browser dashboard cannot directly read arbitrary paths from your Android device.
-
 ## Architecture
 
     JARVIS PRIME
     ├── Core Engine       Module registry and dependency readiness
     ├── CLI               Reproducible terminal commands
-    ├── SEC-OPS Dashboard Responsive web interface
-    ├── API Layer         Local FastAPI endpoints
+    ├── Terminal UI      Interactive HUD and command guides
     ├── Intelligence      DNS, TLS, IP, email and IOC helpers
     ├── Web Audit         Bounded HTTP configuration checks
     ├── Case Database     SQLite cases, records and audit events
