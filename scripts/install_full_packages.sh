@@ -38,20 +38,26 @@ if [[ "$OS" == debian ]]; then
     if ! $SUDO apt-get install -y "$package"; then say "SKIP: package $package unavailable in configured repositories."; fi
   done
 elif [[ "$OS" == alpine ]]; then
-  if [[ $EUID -eq 0 ]]; then APK=""; 
-  elif command -v sudo >/dev/null 2>&1; then APK="sudo";
-  elif command -v doas >/dev/null 2>&1; then APK="doas";
-  else fail "Alpine terdeteksi, tetapi user bukan root dan sudo/doas tidak tersedia. Jalankan di Codespaces dengan hak admin atau minta admin memasang paket sistem."; fi
-  $APK apk update
-  # Install individually: optional packages differ between Alpine repositories.
-  ALPINE_PACKAGES=(git python3 py3-pip py3-virtualenv build-base libpcap-dev openssl-dev
-    nmap netcat-openbsd traceroute bind-tools whois wireshark-cli
-    perl-image-exiftool yara binwalk foremost clamav sleuthkit
-    whatweb nikto gobuster ffuf)
-  for package in "${ALPINE_PACKAGES[@]}"; do
-    say "Installing Alpine package $package"
-    $APK apk add --no-cache "$package" || say "SKIP: $package tidak tersedia pada repository Alpine aktif."
-  done
+  APK_CMD=(apk)
+  if [[ $EUID -ne 0 ]]; then
+    if command -v sudo >/dev/null 2>&1; then APK_CMD=(sudo apk)
+    elif command -v doas >/dev/null 2>&1; then APK_CMD=(doas apk)
+    else
+      say "Alpine berjalan tanpa hak root (Codespaces). Paket sistem dilewati; instalasi Python dan CLI lokal tetap dilanjutkan."
+      APK_CMD=()
+    fi
+  fi
+  if (("${#APK_CMD[@]}")); then
+    "${APK_CMD[@]}" update || say "WARNING: apk update gagal; mencoba repository cache yang tersedia."
+    ALPINE_PACKAGES=(git python3 py3-pip py3-virtualenv build-base libpcap-dev openssl-dev
+      nmap netcat-openbsd traceroute bind-tools whois wireshark-cli
+      perl-image-exiftool yara binwalk foremost clamav sleuthkit
+      whatweb nikto gobuster ffuf)
+    for package in "${ALPINE_PACKAGES[@]}"; do
+      say "Installing Alpine package $package"
+      "${APK_CMD[@]}" add --no-cache "$package" || say "SKIP: $package tidak tersedia atau tidak dapat dipasang."
+    done
+  fi
 elif [[ "$OS" == termux ]]; then
   command -v pkg >/dev/null || fail "pkg tidak ditemukan; gunakan Termux resmi."
   pkg update -y
