@@ -1,122 +1,138 @@
 # JARVIS PRIME
 
-**Open-source defensive website security and digital investigation toolkit.** JARVIS PRIME is designed for learning, authorized website configuration checks, passive OSINT, and local digital-evidence integrity.
+**JARVIS PRIME 0.6.0 — Modular Security Operations & Digital Investigation Core**
 
-> Only test websites you own or have explicit permission to assess. The website audit currently makes one bounded HTTP GET request and does not crawl or exploit the target.
+JARVIS PRIME is an open-source, modular toolkit for cybersecurity learning, authorized website configuration reviews, passive OSINT, and local digital forensics. It combines a terminal-style dashboard, command-line tools, a SQLite case database, and a JSON API.
 
-## Features
+> Use active website checks only on systems you own or are explicitly authorized to assess. The website audit is intentionally limited to one HTTP request, does not crawl, does not follow redirects, and does not exploit the target.
 
-### Website security review
-- HTTPS usage check.
-- HTTP security headers: HSTS, Content-Security-Policy, X-Content-Type-Options, clickjacking protection, Referrer-Policy, and Permissions-Policy.
-- Cookie attribute review: Secure, HttpOnly, and SameSite.
-- Server and X-Powered-By information disclosure review.
-- Evidence-oriented JSON output with timestamp, response status, and remediation suggestions.
-- Conservative limits: one page request, 10-second timeout, maximum 1 MiB response read, and no automatic redirect following.
-- Dashboard integration through the **Domain & Website** menu.
+## Core architecture
 
-### Passive OSINT and investigation
-- IPv4/IPv6 classification and passive DNS lookup.\n- Public-IP approximate geolocation and ASN/ISP metadata via ipwho.is (not precise device tracking).\n- DNS A, AAAA, MX, NS, TXT, and CNAME lookups.\n- Single-host TLS handshake and certificate expiry inspection with public-IP resolution checks.\n- Email syntax and domain MX configuration checks; no mailbox probing.\n- Local image EXIF metadata extraction using Pillow.\n- IOC format normalization for IP, domain, URL, and SHA-256; reputation remains NOT_CHECKED without a provider.
-- Local URL structure parser (does not visit the URL).
-- Investigation cases, source-attributed intelligence records, and append-only audit events.
-- Digital evidence registration and SHA-256 integrity verification.
+- **Core Engine:** central module registry, dependency readiness discovery, and engine status.
+- **Command Line:** predictable commands for scripts and terminal workflows.
+- **SEC-OPS Dashboard:** responsive neon terminal-style UI with numbered modules.
+- **API Layer:** local FastAPI endpoints for dashboard and integrations.
+- **Case Database:** SQLite investigations, sourced records, and audit events.
+- **Evidence Utilities:** local SHA-256 registration and integrity verification.
 
-### Terminal-style dashboard
-- Neon cyan/green SEC-OPS interface inspired by a terminal command center.
-- Nine numbered menu modules with input guidance and a result console.
-- Live API status, case count, and intelligence-record count.
-- IP classification/geolocation, DNS records, TLS inspection, email-domain checks, IOC normalization, and low-impact website audit are connected to API routes.\n- Local image metadata and evidence hashing are exposed through CLI commands; files are not uploaded by the dashboard.
-- Modules that still need external providers or local file access are clearly marked as guidance/manual-only; they do not fabricate results.
-
-### Interfaces
-- CLI for Termux, Linux, macOS, Windows, and Codespaces.
-- Optional local web dashboard and JSON API.
-- Interactive API documentation at `/docs`.
-- GitHub Actions test workflow.
-
-## Installation
-
-### Termux (Android)
-Open Termux and run:
+Show the module registry and readiness:
 
 ```bash
-pkg update -y && pkg install -y git python
-git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
-cd Jarvis-prime
-python -m pip install -e ".[web,intel,test]"
-jarvis-prime init
+jarvis-prime modules
+jarvis-prime doctor
 ```
 
-To use the dashboard:
+## Modules
+
+| Module | Current capability | Interface |
+|---|---|---|
+| IP & Geolocation | Public IP classification; approximate IP network location/ASN | CLI + dashboard |
+| Domain & DNS | A, AAAA, MX, NS, TXT, CNAME lookups | CLI + dashboard |
+| TLS Inspector | One TLS handshake, certificate issuer/expiry, protocol and cipher | CLI + dashboard |
+| Website Audit | HTTPS, security headers, cookie flags, disclosure checks | CLI + dashboard |
+| Email Domain | Email syntax and domain MX configuration; no mailbox probing | CLI + dashboard |
+| Image Metadata | Local EXIF/GPS metadata extraction | CLI |
+| Digital Forensics | SHA-256 evidence registration and verification | CLI + database |
+| IOC Triage | IP/domain/URL/hash normalization; no reputation verdict without provider | CLI + dashboard |
+| Case Management | Investigation cases, records, audit trail | CLI + dashboard |
+| GEOINT Map | Map coordinates supplied by the operator | Dashboard |
+
+Geolocation is an estimate for a public IP network, not a person's live or precise location. EXIF can be absent or altered. A SHA-256 match confirms file-content consistency against a known hash, not who created the file.
+
+## Quick install — Termux (Android)
+
+Open Termux and paste this one-line installer:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
+```
+
+If curl is not installed yet:
+
+```bash
+pkg update -y && pkg install -y curl
+```
+
+The installer installs required Termux packages, downloads/updates the repository, installs JARVIS PRIME and its runtime dependencies, and initializes the local database.
+
+Start JARVIS PRIME:
 
 ```bash
 jarvis-prime serve
 ```
 
-Open `http://127.0.0.1:8000` in your Android browser.
+Open this address in the Android browser:
 
-Alternative installer after downloading the repository:
+`http://127.0.0.1:8000`
+
+Health and module checks:
 
 ```bash
-bash scripts/install-termux.sh
+jarvis-prime doctor
+jarvis-prime modules
+```
+
+## Manual installation
+
+### Termux
+
+```bash
+pkg update -y && pkg install -y git python
+git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
+cd Jarvis-prime
+python -m pip install -e ".[web,intel]"
+jarvis-prime init
+jarvis-prime serve
+```
+
+### Linux / macOS
+
+```bash
+git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
+cd Jarvis-prime
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[web,intel]"
+jarvis-prime init
+jarvis-prime serve
+```
+
+### Windows PowerShell
+
+```powershell
+git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
+cd Jarvis-prime
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -e ".[web,intel]"
+jarvis-prime init
+jarvis-prime serve
 ```
 
 ### GitHub Codespaces
-1. Open the repository and choose **Code → Codespaces → Create codespace on main**.
-2. Wait for the devcontainer to install dependencies.
-3. In the terminal, run:
+
+Open the repository, choose **Code → Codespaces → Create codespace**, then run:
 
 ```bash
 jarvis-prime init
 jarvis-prime serve --host 0.0.0.0 --port 8000
 ```
 
-4. Open port 8000 from the Codespaces **Ports** tab. Keep the forwarded port private; the development dashboard has no login system.
+Open port 8000 from the Codespaces Ports tab. Keep the forwarded port private: the development dashboard does not include user authentication.
 
-### Linux / macOS
-```bash
-git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
-cd Jarvis-prime
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[web,test]"
-jarvis-prime init
-```
-
-### Windows PowerShell
-```powershell
-git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
-cd Jarvis-prime
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -e ".[web,test]"
-jarvis-prime init
-```
-
-## Website audit examples
-
-Review a website only with permission:
+## Command examples
 
 ```bash
-jarvis-prime web-audit https://your-authorized-domain.example
-```
-
-The command prints JSON with each finding marked PASS, REVIEW, RISK, INFO, or ERROR. It is a lightweight configuration review, not a full penetration test. A missing header alone does not prove an exploitable vulnerability.
-
-Dashboard mode:
-
-```bash
-jarvis-prime serve
-```
-
-Then visit `http://127.0.0.1:8000`. Select **[2] Domain & Website**, enter an authorized domain or URL, and press **JALANKAN**. The dashboard displays DNS results and the website-audit JSON report. The same dashboard also provides IP classification, case/record counters, and clearly labeled guidance for modules that are not yet automated.
-
-## Other commands
-
-```bash
+jarvis-prime modules
 jarvis-prime doctor
-jarvis-prime dns example.org\njarvis-prime dns-records example.org\njarvis-prime ip-info 8.8.8.8\njarvis-prime tls-check example.org\njarvis-prime email-check analyst@example.org\njarvis-prime metadata ./photo.jpg\njarvis-prime ioc-triage 8.8.8.8
+jarvis-prime dns example.org
+jarvis-prime dns-records example.org
+jarvis-prime ip-info 8.8.8.8
+jarvis-prime tls-check example.org
+jarvis-prime email-check analyst@example.org
+jarvis-prime metadata ./photo.jpg
+jarvis-prime ioc-triage 8.8.8.8
+jarvis-prime web-audit https://your-authorized-domain.example
 jarvis-prime case-create --title "Authorized review" --notes "Approved scope"
 jarvis-prime case-list
 jarvis-prime record-add --kind domain --value example.org --source "Analyst note" --case-id 1
@@ -125,34 +141,38 @@ jarvis-prime evidence-add ./evidence/sample.bin --case-id 1
 jarvis-prime evidence-verify ./evidence/sample.bin --sha256 YOUR_SHA256
 ```
 
-## Development and tests
+## Dashboard and API
+
+- Dashboard: `http://127.0.0.1:8000`
+- API health: `/api/status`
+- Module registry: `/api/modules`
+- Interactive API docs: `/docs`
+
+The dashboard includes module guidance and displays real API results or explicit errors. It does not invent reputation verdicts or claim that local device files have been processed when they have not.
+
+## Update
+
+From the cloned repository directory:
 
 ```bash
-python -m pip install -e ".[web,test]"
+git pull --ff-only
+python -m pip install -e ".[web,intel]"
+```
+
+## Tests and development
+
+```bash
+python -m pip install -e ".[web,intel,test]"
 python -m compileall -q src tests
 python -m pytest -q
 ```
 
-## Roadmap
-
-- [x] Investigation database, provenance, and audit events
-- [x] SHA-256 evidence registration and verification
-- [x] Passive DNS and IP classification
-- [x] Initial single-page website configuration audit
-- [x] Local dashboard and JSON API
-- [x] Terminal-style responsive dashboard and website-audit API integration
-- [x] Single-host TLS certificate expiry and protocol inspection\n- [x] Email syntax and MX configuration check\n- [x] Local EXIF metadata extraction\n- [x] IOC format triage (reputation provider remains a future integration)
-- [ ] robots.txt and security.txt review
-- [ ] Exportable HTML/JSON/PDF assessment reports
-- [ ] External threat-intelligence provider integration
-- [ ] Automated metadata/EXIF upload and local processing workflow
-- [ ] Expanded unit and integration tests across platforms
-- [ ] Release packages and signed checksums
-
 ## Safety boundaries
 
-JARVIS PRIME does not include credential theft, password spraying, brute force, stealth scanning, exploit automation, malware, or unauthorized data extraction. The website audit rejects hostnames resolving to non-public IP addresses, does not follow redirects, and performs only a single bounded request. Do not expose the unauthenticated development dashboard to the public internet.
+JARVIS PRIME is for defensive learning and authorized investigations. It does not provide credential theft, password spraying, brute force, stealth scanning, exploit automation, malware, or unauthorized data extraction. The website audit uses a single bounded request, does not follow redirects, and rejects hostnames that resolve to non-public addresses. Do not expose the unauthenticated development dashboard to the public internet.
 
-## License
+## Project
 
-MIT. See [LICENSE](LICENSE).
+- Repository: https://github.com/jokostoso09-droid/Jarvis-prime
+- One-command installer: `install.sh`
+- License: MIT
