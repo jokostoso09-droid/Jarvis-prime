@@ -80,3 +80,25 @@ def test_domain_mail_posture_rejects_url():
     from jarvis_prime.intelligence import domain_mail_posture
     with pytest.raises(ValueError):
         domain_mail_posture("https://example.org")
+
+
+def test_dns_records_queries_caa_records(monkeypatch):
+    import dns.resolver
+    from jarvis_prime.intelligence import dns_records
+
+    queried = []
+
+    class Answer(list):
+        rrset = True
+
+    class FakeResolver:
+        lifetime = None
+
+        def resolve(self, hostname, record_type, raise_on_no_answer=False):
+            queried.append(record_type)
+            return Answer([type("Record", (), {"to_text": lambda self: "0 issue \"letsencrypt.org\""})()]) if record_type == "CAA" else Answer()
+
+    monkeypatch.setattr(dns.resolver, "Resolver", FakeResolver)
+    result = dns_records("example.org")
+    assert "CAA" in queried
+    assert result["records"]["CAA"] == ['0 issue "letsencrypt.org"']
