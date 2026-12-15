@@ -1,0 +1,10 @@
+rich>=13.7
+requests>=2.31
+dnspython>=2.6
+python-whois>=0.9
+python-dotenv>=1.0
+pydantic>=2.6
+scapy>=2.5
+yara-python>=4.5
+aiosqlite>=0.20
+psutil>=5.9
