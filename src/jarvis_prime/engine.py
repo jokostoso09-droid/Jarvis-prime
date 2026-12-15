@@ -15,20 +15,20 @@ class ModuleSpec:
     safety: str = "passive"
 
 MODULES = (
-    ModuleSpec("ip-intel", "IP & Geolocation", "OSINT", "Public IP classification and approximate network geolocation/ASN.", "cli+dashboard"),
-    ModuleSpec("domain-dns", "Domain & DNS", "OSINT", "A, AAAA, MX, NS, TXT, CNAME and CAA lookups.", "cli+dashboard", ("dns",)),
-    ModuleSpec("dnssec-posture", "DNSSEC Posture", "OSINT", "Public DS/DNSKEY record presence; not cryptographic validation.", "cli+dashboard", ("dns",)),
-    ModuleSpec("rdap-registration", "RDAP Registration", "OSINT", "Public domain/IP registration data from RDAP.", "cli+dashboard"),
-    ModuleSpec("mail-posture", "SPF & DMARC Posture", "OSINT", "Review public SPF and DMARC TXT policy presence.", "cli+dashboard", ("dns",)),
-    ModuleSpec("reverse-dns", "Reverse DNS", "OSINT", "PTR lookup for a globally routable IP address.", "cli+dashboard"),
-    ModuleSpec("tls-inspector", "TLS Inspector", "WEB_SECURITY", "One TLS handshake and certificate expiry inspection.", "cli+dashboard"),
-    ModuleSpec("website-audit", "Website Security Audit", "WEB_SECURITY", "Bounded single-page HTTP security-header and cookie review.", "cli+dashboard", safety="authorized-active"),
-    ModuleSpec("email-domain", "Email Domain Check", "OSINT", "Email syntax and public MX configuration; no mailbox probing.", "cli+dashboard", ("dns",)),
+    ModuleSpec("ip-intel", "IP & Geolocation", "OSINT", "Public IP classification and approximate network geolocation/ASN.", "cli"),
+    ModuleSpec("domain-dns", "Domain & DNS", "OSINT", "A, AAAA, MX, NS, TXT, CNAME and CAA lookups.", "cli", ("dns",)),
+    ModuleSpec("dnssec-posture", "DNSSEC Posture", "OSINT", "Public DS/DNSKEY record presence; not cryptographic validation.", "cli", ("dns",)),
+    ModuleSpec("rdap-registration", "RDAP Registration", "OSINT", "Public domain/IP registration data from RDAP.", "cli"),
+    ModuleSpec("mail-posture", "SPF & DMARC Posture", "OSINT", "Review public SPF and DMARC TXT policy presence.", "cli", ("dns",)),
+    ModuleSpec("reverse-dns", "Reverse DNS", "OSINT", "PTR lookup for a globally routable IP address.", "cli"),
+    ModuleSpec("tls-inspector", "TLS Inspector", "WEB_SECURITY", "One TLS handshake and certificate expiry inspection.", "cli"),
+    ModuleSpec("website-audit", "Website Security Audit", "WEB_SECURITY", "Bounded single-page HTTP security-header and cookie review.", "cli", safety="authorized-active"),
+    ModuleSpec("email-domain", "Email Domain Check", "OSINT", "Email syntax and public MX configuration; no mailbox probing.", "cli", ("dns",)),
     ModuleSpec("image-metadata", "Image Metadata", "FORENSICS", "Local EXIF/GPS metadata extraction.", "cli", ("PIL",)),
     ModuleSpec("evidence-vault", "Digital Evidence", "FORENSICS", "Local SHA-256 evidence registration and verification.", "cli+database"),
-    ModuleSpec("ioc-triage", "IOC Triage", "THREAT_INTEL", "IP/domain/URL/SHA-256 normalization; reputation not checked.", "cli+dashboard"),
-    ModuleSpec("case-management", "Case Management", "CASEWORK", "SQLite investigation cases, records and audit events.", "cli+dashboard"),
-    ModuleSpec("geo-map", "Coordinate Map", "GEOINT", "Map user-provided coordinates; no device/person tracking.", "dashboard"),
+    ModuleSpec("ioc-triage", "IOC Triage", "THREAT_INTEL", "IP/domain/URL/SHA-256 normalization; reputation not checked.", "cli"),
+    ModuleSpec("case-management", "Case Management", "CASEWORK", "SQLite investigation cases, records and audit events.", "cli"),
+    ModuleSpec("geo-map", "Coordinate Map", "GEOINT", "Map user-provided coordinates; no device/person tracking.", "cli"),
 )
 
 def module_catalog() -> list[dict]:
