@@ -29,8 +29,12 @@ JARVIS PRIME is an open-source toolkit for **cybersecurity learning, authorized 
 | Module | What it does | Interface |
 |---|---|---|
 | IP & Network Intelligence | Public-IP classification and approximate IP network location/ASN | CLI + dashboard |
-| Domain & DNS | A, AAAA, MX, NS, TXT, CNAME and CAA lookups | CLI + dashboard |
-| SPF & DMARC Posture | Public email authentication policy presence and enforcement summary | CLI + dashboard |\n| Reverse DNS | PTR lookup for globally routable IP addresses | CLI + dashboard |\n| TLS Inspector | One TLS handshake, certificate issuer/expiry, protocol and cipher | CLI + dashboard |
+| Domain & DNS | A, AAAA, MX, NS, TXT, CNAME, CAA, DS and DNSKEY lookups | CLI + dashboard |
+| DNSSEC Posture | Public DS/DNSKEY record presence; not cryptographic validation | CLI + dashboard |
+| RDAP Registration | Public domain/IP registration data with source attribution | CLI + dashboard |
+| SPF & DMARC Posture | Public email authentication policy presence and enforcement summary | CLI + dashboard |
+| Reverse DNS | PTR lookup for globally routable IP addresses | CLI + dashboard |
+| TLS Inspector | One TLS handshake, certificate issuer/expiry, protocol and cipher | CLI + dashboard |
 | Website Security Audit | HTTPS, security headers, cookie flags, CORS and disclosure review | CLI + dashboard |
 | Email Domain Check | Email syntax and domain MX configuration; no mailbox probing | CLI + dashboard |
 | Image Metadata | Local EXIF/GPS metadata extraction | CLI |
@@ -71,7 +75,12 @@ See the step-by-step [Installation Guide](docs/INSTALL.md) for Linux, macOS, Win
 
     # Passive intelligence
     jarvis-prime dns example.org
-    jarvis-prime dns-records example.org\n    jarvis-prime domain-posture example.org\n    jarvis-prime reverse-dns 8.8.8.8
+    jarvis-prime dns-records example.org
+    jarvis-prime domain-posture example.org
+    jarvis-prime reverse-dns 8.8.8.8
+    jarvis-prime dnssec-check example.org
+    jarvis-prime rdap example.org
+    jarvis-prime rdap 8.8.8.8
     jarvis-prime ip-info 8.8.8.8
     jarvis-prime tls-check example.org
     jarvis-prime email-check analyst@example.org
