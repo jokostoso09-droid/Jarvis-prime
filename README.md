@@ -16,7 +16,7 @@
 - Dashboard integration through the **Domain & Website** menu.
 
 ### Passive OSINT and investigation
-- IPv4/IPv6 classification and passive DNS lookup.
+- IPv4/IPv6 classification and passive DNS lookup.\n- Public-IP approximate geolocation and ASN/ISP metadata via ipwho.is (not precise device tracking).\n- DNS A, AAAA, MX, NS, TXT, and CNAME lookups.\n- Single-host TLS handshake and certificate expiry inspection with public-IP resolution checks.\n- Email syntax and domain MX configuration checks; no mailbox probing.\n- Local image EXIF metadata extraction using Pillow.\n- IOC format normalization for IP, domain, URL, and SHA-256; reputation remains NOT_CHECKED without a provider.
 - Local URL structure parser (does not visit the URL).
 - Investigation cases, source-attributed intelligence records, and append-only audit events.
 - Digital evidence registration and SHA-256 integrity verification.
@@ -25,7 +25,7 @@
 - Neon cyan/green SEC-OPS interface inspired by a terminal command center.
 - Nine numbered menu modules with input guidance and a result console.
 - Live API status, case count, and intelligence-record count.
-- IP classification, DNS lookup, and low-impact website audit are connected to working API routes.
+- IP classification/geolocation, DNS records, TLS inspection, email-domain checks, IOC normalization, and low-impact website audit are connected to API routes.\n- Local image metadata and evidence hashing are exposed through CLI commands; files are not uploaded by the dashboard.
 - Modules that still need external providers or local file access are clearly marked as guidance/manual-only; they do not fabricate results.
 
 ### Interfaces
@@ -43,7 +43,7 @@ Open Termux and run:
 pkg update -y && pkg install -y git python
 git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
 cd Jarvis-prime
-python -m pip install -e ".[web,test]"
+python -m pip install -e ".[web,intel,test]"
 jarvis-prime init
 ```
 
@@ -116,7 +116,7 @@ Then visit `http://127.0.0.1:8000`. Select **[2] Domain & Website**, enter an au
 
 ```bash
 jarvis-prime doctor
-jarvis-prime dns example.org
+jarvis-prime dns example.org\njarvis-prime dns-records example.org\njarvis-prime ip-info 8.8.8.8\njarvis-prime tls-check example.org\njarvis-prime email-check analyst@example.org\njarvis-prime metadata ./photo.jpg\njarvis-prime ioc-triage 8.8.8.8
 jarvis-prime case-create --title "Authorized review" --notes "Approved scope"
 jarvis-prime case-list
 jarvis-prime record-add --kind domain --value example.org --source "Analyst note" --case-id 1
@@ -141,7 +141,7 @@ python -m pytest -q
 - [x] Initial single-page website configuration audit
 - [x] Local dashboard and JSON API
 - [x] Terminal-style responsive dashboard and website-audit API integration
-- [ ] TLS certificate expiry and protocol review
+- [x] Single-host TLS certificate expiry and protocol inspection\n- [x] Email syntax and MX configuration check\n- [x] Local EXIF metadata extraction\n- [x] IOC format triage (reputation provider remains a future integration)
 - [ ] robots.txt and security.txt review
 - [ ] Exportable HTML/JSON/PDF assessment reports
 - [ ] External threat-intelligence provider integration
