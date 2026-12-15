@@ -102,3 +102,82 @@ def test_dns_records_queries_caa_records(monkeypatch):
     result = dns_records("example.org")
     assert "CAA" in queried
     assert result["records"]["CAA"] == ['0 issue "letsencrypt.org"']
+
+
+
+def test_dnssec_posture_reports_record_presence_without_claiming_validation(monkeypatch):
+    from jarvis_prime.intelligence import dnssec_posture
+
+    monkeypatch.setattr(
+        "jarvis_prime.intelligence.dns_records",
+        lambda host: {"records": {"DS": ["12345 13 2 ABCD"], "DNSKEY": ["257 3 13 ABCD"]}},
+    )
+    result = dnssec_posture("Example.org")
+    assert result["domain"] == "example.org"
+    assert result["status"] == "RECORDS_PRESENT"
+    assert any("not proof" in item for item in result["limitations"])
+
+
+def test_dnssec_posture_rejects_url():
+    from jarvis_prime.intelligence import dnssec_posture
+    with pytest.raises(ValueError):
+        dnssec_posture("https://example.org")
+
+
+def test_rdap_lookup_normalizes_domain_and_summarizes_response(monkeypatch):
+    import json
+    from jarvis_prime.intelligence import rdap_lookup
+
+    payload = {
+        "objectClassName": "domain",
+        "ldhName": "EXAMPLE.ORG",
+        "events": [{"eventAction": "registration", "eventDate": "2020-01-01T00:00:00Z"}],
+        "nameservers": [{"ldhName": "NS1.EXAMPLE.ORG"}],
+    }
+
+    class FakeResponse:
+        status = 200
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self, size):
+            return json.dumps(payload).encode()
+
+    monkeypatch.setattr("jarvis_prime.intelligence.urlopen", lambda *args, **kwargs: FakeResponse())
+    result = rdap_lookup("Example.ORG")
+    assert result["query"] == "example.org"
+    assert result["query_type"] == "domain"
+    assert result["status"] == "FOUND"
+    assert result["events"][0]["action"] == "registration"
+    assert result["nameservers"] == ["NS1.EXAMPLE.ORG"]
+
+
+def test_rdap_lookup_rejects_private_ip_without_network():
+    from jarvis_prime.intelligence import rdap_lookup
+    with pytest.raises(ValueError, match="globally routable"):
+        rdap_lookup("192.168.1.10")
+
+
+@pytest.mark.parametrize("value", ["https://example.org", "user@example.org", "localhost", "bad..example.org"])
+def test_rdap_lookup_rejects_invalid_input(value):
+    from jarvis_prime.intelligence import rdap_lookup
+    with pytest.raises(ValueError):
+        rdap_lookup(value)
+
+
+def test_rdap_lookup_rejects_oversized_provider_response(monkeypatch):
+    from jarvis_prime.intelligence import rdap_lookup
+
+    class FakeResponse:
+        status = 200
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self, size):
+            return b"x" * size
+
+    monkeypatch.setattr("jarvis_prime.intelligence.urlopen", lambda *args, **kwargs: FakeResponse())
+    with pytest.raises(ValueError, match="1 MiB"):
+        rdap_lookup("example.org")
