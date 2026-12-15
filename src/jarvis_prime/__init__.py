@@ -1,1 +1,2 @@
-"""JARVIS PRIME modular defensive investigation toolkit."""\n__version__ = "0.6.0"\n
+"""JARVIS PRIME modular defensive investigation toolkit."""
+__version__ = "0.6.0"
