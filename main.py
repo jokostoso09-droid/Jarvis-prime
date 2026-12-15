@@ -5,6 +5,8 @@ import argparse, subprocess, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
+SRC=ROOT/"src"
+if str(SRC) not in sys.path: sys.path.insert(0,str(SRC))
 def dependencies():
     missing=[]
     for module,package in (("rich","rich"),("requests","requests"),("psutil","psutil")):
@@ -110,6 +112,12 @@ def build_parser():
     web=sub.add_parser("web-audit",help="single-page HTTP headers and TLS checks"); web.add_argument("url")
     forensic=sub.add_parser("forensics",help="hash and scan a local file"); forensic.add_argument("path"); forensic.add_argument("--yara-rules")
     cve=sub.add_parser("cve",help="search NIST NVD CVE database"); cve.add_argument("keyword")
+    domain=sub.add_parser("assess-domain",help="combine passive DNS, RDAP, DNSSEC, mail posture and TLS")
+    domain.add_argument("target")
+    ip=sub.add_parser("assess-ip",help="combine public IP intelligence, RDAP and reverse DNS")
+    ip.add_argument("target")
+    export=sub.add_parser("export",help="export saved scan sessions to JSON, Markdown and HTML")
+    export.add_argument("--directory",default="exports")
     return parser
 def main(argv=None):
     args=build_parser().parse_args(argv)
