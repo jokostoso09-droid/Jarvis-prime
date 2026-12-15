@@ -30,6 +30,7 @@ def scan_tools(db=None):
         try: spec=importlib.util.find_spec(module)
         except (ImportError,ValueError): spec=None
         result["python"][package]={"module":module,"status":"READY" if spec else "MISSING"}
+        if db: db.upsert_tool(package,"Python",None,"module available" if spec else None,bool(spec))
     for package in PIP_TOOLS:
         name=package.lower(); path=shutil.which(name); version=_version(path) if path else None
         result["binaries"][name]={"category":"OSINT/Forensics","path":path,"version":version,"status":"READY" if path else "MISSING"}
@@ -37,12 +38,16 @@ def scan_tools(db=None):
     return result
 def install_missing_tool(tool_name):
     name=tool_name.strip().lower()
-    if name in PYTHON_MODULES: command=[sys.executable,"-m","pip","install",PYTHON_MODULES[name]]
+    if name in PYTHON_MODULES or name in PYTHON_MODULES.values():
+        package=PYTHON_MODULES.get(name,name)
+        command=[sys.executable,"-m","pip","install",package]
     elif name in {x.lower() for x in PIP_TOOLS}:
         package=next(x for x in PIP_TOOLS if x.lower()==name); command=[sys.executable,"-m","pip","install",package]
     elif name in BINARIES:
         package=BINARIES[name][1]
-        if os.environ.get("PREFIX","").endswith("com.termux"): command=["pkg","install","-y",package]
+        if os.environ.get("PREFIX","").endswith("com.termux"):
+            termux_names={"libimage-exiftool-perl":"exiftool","dnsutils":"dnsutils"}
+            command=["pkg","install","-y",termux_names.get(package,package)]
         elif shutil.which("apt-get"): command=["apt-get","install","-y",package]
         elif shutil.which("brew"): command=["brew","install",{"libimage-exiftool-perl":"exiftool","dnsutils":"bind"}.get(package,package)]
         else: return {"status":"UNSUPPORTED","message":"Package manager tidak didukung."}
