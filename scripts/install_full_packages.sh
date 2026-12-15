@@ -47,7 +47,13 @@ PYTHON_BIN="$(command -v python3 || command -v python)"
 }
 VENV="$ROOT/.venv/bin/python"
 "$VENV" -m pip install --upgrade pip setuptools wheel
-"$VENV" -m pip install -r "$ROOT/requirements.txt"
+if ! "$VENV" -m pip install -r "$ROOT/requirements.txt"; then
+  say "Bulk requirements install failed; retrying packages individually for platform compatibility."
+  while IFS= read -r requirement; do
+    [[ -z "$requirement" || "$requirement" == #* ]] && continue
+    "$VENV" -m pip install "$requirement" || say "MISSING: Python dependency $requirement could not be built on this platform."
+  done < "$ROOT/requirements.txt"
+fi
 for package in sherlock-project maigret holehe theHarvester volatility3; do
   "$VENV" -m pip install "$package" || say "SKIP: Python package $package gagal dipasang; cek log pip di atas."
 done
