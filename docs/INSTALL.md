@@ -92,3 +92,28 @@ The installer asks for an exact confirmation phrase and uses the detected packag
 - jq / OpenSSL: detected as optional system utilities.
 
 The installer does not silently install OS packages or use sudo. No credential brute-force, exploit automation, stealth scanning, or traffic-interception frameworks are included.
+
+
+## Unified Rich terminal edition (jarvis)
+
+The repository includes a unified terminal entrypoint named jarvis. It installs Python dependencies from requirements.txt and provides network diagnostics, web posture checks, OSINT adapters, threat-intelligence API lookups, file/PCAP forensics, SQLite session history, and JSON/Markdown/HTML exports.
+
+For the full system package installation on Debian/Ubuntu/Kali or Termux:
+
+    chmod +x scripts/install_full_packages.sh main.py
+    bash scripts/install_full_packages.sh
+
+After installation:
+
+    jarvis
+    jarvis --check
+    jarvis --install-all
+    jarvis scan YOUR_AUTHORIZED_HOST --authorized --confirm "I OWN OR AM AUTHORIZED"
+    jarvis osint username_to_check
+    jarvis web-audit https://your-authorized-site.example
+    jarvis forensics ./sample.bin
+    jarvis cve "Apache HTTP Server"
+
+Optional VirusTotal and Shodan lookups require API keys. Copy .env.example to .env and populate the keys locally. Do not commit .env or share its contents.
+
+Some system tools are not packaged for every Termux/macOS repository. Their status is reported as MISSING; a Python adapter may provide a fallback for selected functions. The installer is best-effort across package repositories and cannot guarantee every optional upstream binary is available on every operating system.
