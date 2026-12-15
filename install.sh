@@ -15,6 +15,7 @@ detect_platform() {
         if [[ " ${ID_LIKE:-} " == *" debian "* || "$DISTRO" == "kali" || "$DISTRO" == "ubuntu" || "$DISTRO" == "debian" ]]; then DISTRO_FAMILY="debian"
         elif [[ " ${ID_LIKE:-} " == *" rhel "* || "$DISTRO" == "fedora" || "$DISTRO" == "rhel" || "$DISTRO" == "centos" ]]; then DISTRO_FAMILY="rhel"
         elif [[ "$DISTRO" == "arch" || "$DISTRO" == "manjaro" ]]; then DISTRO_FAMILY="arch"
+        elif [[ "$DISTRO" == "alpine" ]]; then DISTRO_FAMILY="alpine"
         else DISTRO_FAMILY="unknown"; fi
       else DISTRO="unknown"; DISTRO_FAMILY="unknown"; fi
       ;;
@@ -27,12 +28,19 @@ install_system_dependencies() {
     command -v pkg >/dev/null 2>&1 || fail "Perintah pkg tidak ditemukan. Gunakan aplikasi Termux resmi."
     pkg update -y
     pkg install -y git python
+  elif [[ "${DISTRO_FAMILY:-}" == "alpine" ]]; then
+    if [[ $EUID -eq 0 ]]; then APK=(apk); elif command -v sudo >/dev/null 2>&1; then APK=(sudo apk); elif command -v doas >/dev/null 2>&1; then APK=(doas apk); else APK=(); fi
+    if (("${#APK[@]}")); then
+      "${APK[@]}" update || say "WARNING: apk update failed."
+      for package in git python3 py3-pip; do "${APK[@]}" add --no-cache "$package" || say "WARNING: could not install $package."; done
+    fi
   fi
   command -v git >/dev/null 2>&1 || {
     case "${DISTRO_FAMILY:-}" in
       debian) fail "Git belum ada. Pasang: sudo apt update && sudo apt install -y git python3 python3-venv" ;;
       rhel) fail "Git belum ada. Pasang: sudo dnf install -y git python3" ;;
       arch) fail "Git belum ada. Pasang: sudo pacman -S --needed git python" ;;
+      alpine) fail "Git belum ada. Pasang: apk add git (perlu root)." ;;
       macos) fail "Git belum ada. Pasang Xcode Command Line Tools: xcode-select --install" ;;
       *) fail "Git belum ada. Pasang Git menggunakan package manager sistem." ;;
     esac
@@ -42,6 +50,7 @@ install_system_dependencies() {
       debian) fail "Python belum ada. Pasang: sudo apt install -y python3 python3-venv" ;;
       rhel) fail "Python belum ada. Pasang: sudo dnf install -y python3" ;;
       arch) fail "Python belum ada. Pasang: sudo pacman -S --needed python" ;;
+      alpine) fail "Python belum ada. Pasang: apk add python3 py3-pip (perlu root)." ;;
       macos) fail "Python belum ada. Pasang dari python.org atau: brew install python" ;;
       *) fail "Python 3.10+ belum ada. Pasang Python dari python.org atau package manager." ;;
     esac
@@ -65,7 +74,8 @@ cd "$INSTALL_DIR"
 VENV_DIR="$INSTALL_DIR/.venv"
 say "Membuat/memperbarui virtual environment"
 "$PYTHON_BIN" -m venv "$VENV_DIR"
-"$VENV_DIR/bin/python" -m pip install --upgrade pip
+"$VENV_DIR/bin/python" -m ensurepip --upgrade >/dev/null 2>&1 || true
+"$VENV_DIR/bin/python" -m pip install --upgrade pip setuptools wheel
 "$VENV_DIR/bin/python" -m pip install -e ".[intel]"
 "$VENV_DIR/bin/python" -m jarvis_prime.cli init
 if [[ "$PLATFORM" == "termux" ]]; then BIN_DIR="$PREFIX/bin"; else BIN_DIR="$HOME/.local/bin"; fi
