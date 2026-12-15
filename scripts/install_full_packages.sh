@@ -56,6 +56,7 @@ if command -v freshclam >/dev/null 2>&1; then
   mkdir -p "$ROOT/data"
   nohup freshclam --quiet >"$ROOT/data/freshclam.log" 2>&1 </dev/null &
 fi
+if [[ "$OS" != termux && ! -w "$BIN_DIR" ]]; then BIN_DIR="$HOME/.local/bin"; fi
 mkdir -p "$BIN_DIR"
 cat > "$ROOT/jarvis" <<EOF
 #!/usr/bin/env bash
@@ -67,7 +68,6 @@ chmod 755 "$ROOT/scripts/install_full_packages.sh" "$ROOT/main.py"
 if [[ "$OS" == termux ]]; then
   ln -sf "$BIN_DIR/jarvis" "$BIN_DIR/jarvis-prime"
 else
-  if [[ ! -w "$BIN_DIR" ]]; then say "Tidak dapat menulis $BIN_DIR; membuat launcher di ~/.local/bin"; BIN_DIR="$HOME/.local/bin"; mkdir -p "$BIN_DIR"; fi
   cat > "$BIN_DIR/jarvis-prime" <<EOF
 #!/usr/bin/env bash
 exec "$VENV" "$ROOT/main.py" "\$@"
