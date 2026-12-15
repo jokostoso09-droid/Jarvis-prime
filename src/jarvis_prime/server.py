@@ -71,7 +71,15 @@ def osint_ip_info(address: str):
 def osint_dns_records(hostname: str):
     try: return dns_records(hostname)
     except ValueError as exc: raise HTTPException(400,str(exc)) from exc
-@app.get("/api/osint/reverse-dns")\ndef osint_reverse_dns(address: str):\n    try: return reverse_dns_lookup(address)\n    except ValueError as exc: raise HTTPException(400,str(exc)) from exc\n@app.get("/api/osint/domain-posture")\ndef osint_domain_posture(hostname: str):\n    try: return domain_mail_posture(hostname)\n    except ValueError as exc: raise HTTPException(400,str(exc)) from exc\n@app.get("/api/osint/tls")
+@app.get("/api/osint/reverse-dns")
+def osint_reverse_dns(address: str):
+    try: return reverse_dns_lookup(address)
+    except ValueError as exc: raise HTTPException(400,str(exc)) from exc
+@app.get("/api/osint/domain-posture")
+def osint_domain_posture(hostname: str):
+    try: return domain_mail_posture(hostname)
+    except ValueError as exc: raise HTTPException(400,str(exc)) from exc
+@app.get("/api/osint/tls")
 def osint_tls(hostname: str, port: int = 443):
     try: return tls_inspect(hostname,port)
     except ValueError as exc: raise HTTPException(400,str(exc)) from exc
