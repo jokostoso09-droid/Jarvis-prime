@@ -10,7 +10,8 @@ from . import __version__
 from .database import Database
 from .osint import classify_ip, dns_lookup
 from .web_audit import audit_website
-from .intelligence import dns_records, email_domain_check, ip_intelligence, tls_inspect, triage_indicator\nfrom .engine import engine_status
+from .intelligence import dns_records, email_domain_check, ip_intelligence, tls_inspect, triage_indicator
+from .engine import engine_status
 
 WEB = Path(__file__).resolve().parent / "web"
 db = Database(os.environ.get("JARVIS_PRIME_DB", "data/jarvis_prime.db"))
