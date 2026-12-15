@@ -19,7 +19,7 @@
 
 ---
 
-JARVIS PRIME is an open-source toolkit for **cybersecurity learning, authorized website configuration reviews, passive OSINT, and local digital forensics**. It combines a terminal CLI, a responsive neon SEC-OPS dashboard, a modular capability registry, and a local SQLite case database.
+JARVIS PRIME is an open-source toolkit for **cybersecurity learning, authorized website configuration reviews, passive OSINT, and local digital forensics**. Its primary interface is a native interactive terminal HUD (Termux-first), backed by a modular capability registry and a local SQLite case database. An optional localhost API/dashboard is available, but it is not required to use the tools.
 
 > [!IMPORTANT]
 > Use active website checks only on systems you own or are explicitly authorized to assess. JARVIS PRIME is designed for bounded defensive checks—not exploitation, brute force, stealth, or unauthorized access.
@@ -74,6 +74,22 @@ Install Python 3.10+ and Git (for example, `brew install python`), then run:
     curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
 
 The installer creates an isolated virtual environment and a `jarvis-prime` launcher. See the [Installation Guide](docs/INSTALL.md) for details.
+
+## Run JARVIS PRIME in the terminal
+
+After installation, run:
+
+    jarvis-prime
+
+The interactive SEC-OPS menu opens automatically. You can also start it explicitly:
+
+    jarvis-prime menu
+
+Choose a numbered tool, enter the requested domain/IP/path, and the result is printed directly in the terminal. To see the registered modules:
+
+    jarvis-prime tools
+
+The optional browser dashboard is separate and is not the main interface.
 
 ## Commands
 
