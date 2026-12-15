@@ -31,7 +31,9 @@ MODULES = (
     ModuleSpec("case-management", "Case Management", "CASEWORK", "SQLite investigation cases, records and audit events.", "cli"),
     ModuleSpec("domain-workflow", "Domain Assessment Workflow", "AUTOMATION", "Combines DNS, RDAP, DNSSEC, SPF/DMARC and TLS into one report.", "workflow"),
     ModuleSpec("ip-workflow", "IP Assessment Workflow", "AUTOMATION", "Combines IP intelligence, RDAP and reverse DNS into one report.", "workflow"),
-    ModuleSpec("nmap-inventory", "Nmap Single-host Inventory", "NETWORK", "Conservative top-100 TCP service inventory for one explicitly authorized host.", "external-tool", safety="authorized-active"),
+    ModuleSpec("nmap-inventory", "Nmap Single-host Inventory", "NETWORK", "Conservative top-100 TCP service inventory for one explicitly authorized host.", "external-tool", ("nmap",), safety="authorized-active"),
+    ModuleSpec("whois-lookup", "WHOIS Lookup", "OSINT", "Bounded public registration lookup using system WHOIS.", "external-tool", ("whois",)),
+    ModuleSpec("exiftool-metadata", "ExifTool Metadata", "FORENSICS", "Local file metadata extraction using ExifTool.", "external-tool", ("exiftool",)),
 )
 
 def module_catalog() -> list[dict]:
@@ -39,7 +41,8 @@ def module_catalog() -> list[dict]:
     rows = []
     for module in MODULES:
         data = asdict(module)
-        missing = [name for name in module.dependencies if find_spec(name) is None]
+        external = {item["key"]: item["installed"] for item in tool_catalog()}
+        missing = [name for name in module.dependencies if (not external.get(name, False) if module.interface == "external-tool" else find_spec(name) is None)]
         data["status"] = "READY" if not missing else "DEPENDENCY_MISSING"
         data["missing_dependencies"] = missing
         rows.append(data)
