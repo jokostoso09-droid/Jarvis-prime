@@ -22,54 +22,98 @@ def _optional_status():
             status[package] = "not installed (install jarvis-prime[intel])"
     return status
 
+GUIDES = {
+    "dns": ("Lookup DNS dasar A/AAAA.", "jarvis-prime dns example.org"),
+    "dns-records": ("Lookup A, AAAA, MX, NS, TXT, CNAME, CAA, DS, DNSKEY.", "jarvis-prime dns-records example.org"),
+    "ip-info": ("Informasi jaringan IP publik dan perkiraan lokasi/ASN; bukan lokasi orang.", "jarvis-prime ip-info 8.8.8.8"),
+    "rdap": ("Data registrasi domain atau IP publik dari RDAP.", "jarvis-prime rdap example.org"),
+    "dnssec-check": ("Melihat keberadaan DS/DNSKEY; bukan validasi kriptografi DNSSEC.", "jarvis-prime dnssec-check example.org"),
+    "domain-posture": ("Melihat indikasi konfigurasi SPF dan DMARC dari DNS TXT.", "jarvis-prime domain-posture example.org"),
+    "tls-check": ("Memeriksa sertifikat dan satu TLS handshake.", "jarvis-prime tls-check example.org"),
+    "reverse-dns": ("Lookup PTR untuk IP publik.", "jarvis-prime reverse-dns 8.8.8.8"),
+    "web-audit": ("Audit konfigurasi dasar satu halaman pada website yang diizinkan; satu GET terbatas, tanpa crawl/eksploit.", "jarvis-prime web-audit https://example.org --output reports/audit.json"),
+    "email-check": ("Memeriksa sintaks email dan MX domain; tidak memeriksa mailbox.", "jarvis-prime email-check analyst@example.org"),
+    "ioc-triage": ("Normalisasi IP, domain, URL, atau SHA-256; tidak memberi verdict reputasi.", "jarvis-prime ioc-triage 8.8.8.8"),
+    "metadata": ("Membaca EXIF metadata file gambar lokal.", "jarvis-prime metadata ./foto.jpg"),
+    "case-create": ("Membuat kasus investigasi lokal.", 'jarvis-prime case-create --title "Audit Lab" --notes "Scope berizin"'),
+    "case-list": ("Menampilkan daftar kasus lokal.", "jarvis-prime case-list"),
+    "record-add": ("Menyimpan catatan intelijen dan sumbernya.", "jarvis-prime record-add --kind domain --value example.org --source manual --case-id 1"),
+    "record-list": ("Menampilkan catatan intelijen tersimpan.", "jarvis-prime record-list"),
+    "evidence-add": ("Mendaftarkan file bukti lokal dengan hash SHA-256.", "jarvis-prime evidence-add ./evidence.bin --case-id 1"),
+    "evidence-verify": ("Membandingkan file dengan hash SHA-256 yang diharapkan.", "jarvis-prime evidence-verify ./evidence.bin --sha256 HASH"),
+    "doctor": ("Memeriksa database dan dependensi opsional.", "jarvis-prime doctor"),
+    "modules": ("Menampilkan katalog modul dan kesiapan dependensinya.", "jarvis-prime modules"),
+}
+
+def print_guide(tool=None):
+    if tool:
+        key = tool.strip().lower()
+        if key not in GUIDES:
+            print(f"Tool tidak dikenal: {tool}")
+            print("Gunakan: jarvis-prime guide")
+            return
+        description, example = GUIDES[key]
+        print(f"\nJARVIS PRIME // PANDUAN {key.upper()}")
+        print(f"FUNGSI : {description}")
+        print(f"CONTOH : {example}")
+        print(f"BANTUAN: jarvis-prime {key} --help\n")
+        return
+    print("\nJARVIS PRIME // QUICK COMMAND GUIDE")
+    print("Gunakan 'jarvis-prime <perintah> --help' untuk opsi lengkap.")
+    for key, (description, example) in GUIDES.items():
+        print(f"\n{key}\n  {description}\n  $ {example}")
+    print("\nGunakan hanya target dan sistem yang Anda miliki atau diizinkan.\n")
+
 def _banner():
     cyan, green, reset = "\033[96m", "\033[92m", "\033[0m"
     print(cyan + r"""
-     ██╗ █████╗ ██████╗ ██╗   ██╗██╗███████╗
-     ██║██╔══██╗██╔══██╗██║   ██║██║██╔════╝
-     ██║███████║██████╔╝██║   ██║██║███████╗
-██   ██║██╔══██║██╔══██╗╚██╗ ██╔╝██║╚════██║
-╚█████╔╝██║  ██║██║  ██║ ╚████╔╝ ██║███████║
- ╚════╝ ╚═╝  ╚═╝╚═╝  ╚═╝  ╚═══╝  ╚═╝╚══════╝
-                 P R I M E
+╔══════════════════════════════════════════════════════════════╗
+║  ██╗ █████╗ ██████╗ ██╗   ██╗██╗███████╗                    ║
+║  ██║██╔══██╗██╔══██╗██║   ██║██║██╔════╝                    ║
+║  ██║███████║██████╔╝██║   ██║██║███████╗                    ║
+║  ██   ██║██╔══██║██╔══██╗╚██╗ ██╔╝██║╚════██║               ║
+║  ╚█████╔╝██║  ██║██║  ██║ ╚████╔╝ ██║███████║               ║
+║   ╚════╝ ╚═╝  ╚═╝╚═╝  ╚═╝  ╚═══╝  ╚═╝╚══════╝               ║
+║                    P R I M E                                 ║
+╚══════════════════════════════════════════════════════════════╝
 """ + reset)
-    print(cyan + " J.A.R.V.I.S. | SEC-OPS TERMINAL" + reset)
-    print(green + " CORE: ONLINE | MODE: DEFENSIVE / PASSIVE-FIRST" + reset)
-    print(cyan + " DNS | RDAP | TLS | WEB AUDIT | FORENSICS | CASES" + reset)
+    print(cyan + "  SEC-OPS TERMINAL  " + green + "● CORE READY" + reset)
+    print("  OSINT | NETWORK | WEB AUDIT | FORENSICS | CASEWORK")
     print("─" * 64)
 
-
 def interactive_menu():
-    """Native terminal menu; dispatches only registered JARVIS commands."""
+    """Native terminal interface; each action maps to a real CLI command."""
     actions = {
-        "1": ("dns-records", "Domain"),
-        "2": ("ip-info", "Public IP"),
-        "3": ("rdap", "Domain or public IP"),
-        "4": ("dnssec-check", "Domain"),
-        "5": ("tls-check", "Hostname"),
-        "6": ("reverse-dns", "Public IP"),
-        "7": ("web-audit", "Authorized URL"),
-        "8": ("email-check", "Email address"),
-        "9": ("ioc-triage", "IP, domain, URL or SHA-256"),
-        "10": ("metadata", "Local image path"),
-        "11": ("case-list", None),
-        "12": ("case-create", "Case title"),
-        "13": ("record-list", None),
-        "14": ("doctor", None),
-        "15": ("modules", None),
-        "16": ("serve", None),
+        "1": ("dns-records", "Domain", "example.org"),
+        "2": ("ip-info", "Public IP", "8.8.8.8"),
+        "3": ("rdap", "Domain or public IP", "example.org"),
+        "4": ("dnssec-check", "Domain", "example.org"),
+        "5": ("tls-check", "Hostname", "example.org"),
+        "6": ("reverse-dns", "Public IP", "8.8.8.8"),
+        "7": ("web-audit", "Authorized website URL", "https://example.org"),
+        "8": ("email-check", "Email address", "analyst@example.org"),
+        "9": ("ioc-triage", "IP, domain, URL or SHA-256", "8.8.8.8"),
+        "10": ("metadata", "Local image path", "./photo.jpg"),
+        "11": ("case-list", None, None),
+        "12": ("case-create", "Case title", "Authorized lab review"),
+        "13": ("record-list", None, None),
+        "14": ("doctor", None, None),
+        "15": ("modules", None, None),
+        "16": ("domain-posture", "Domain", "example.org"),
+        "17": ("evidence-add", "Local evidence file path", "./evidence.bin"),
     }
     while True:
         _banner()
-        print(" [1] DNS & DOMAIN       [2] IP INTELLIGENCE")
-        print(" [3] RDAP               [4] DNSSEC")
-        print(" [5] TLS                [6] REVERSE DNS")
-        print(" [7] WEBSITE AUDIT      [8] EMAIL CHECK")
-        print(" [9] IOC TRIAGE         [10] IMAGE METADATA")
-        print(" [11] CASE LIST         [12] CREATE CASE")
-        print(" [13] RECORDS           [14] SYSTEM DOCTOR")
-        print(" [15] TOOL MODULES      [16] LOCAL API (OPTIONAL)")
-        print(" [0] EXIT")
+        print("  [01] DNS RECORDS       [02] IP INTELLIGENCE")
+        print("  [03] RDAP              [04] DNSSEC POSTURE")
+        print("  [05] TLS INSPECTOR     [06] REVERSE DNS")
+        print("  [07] WEBSITE AUDIT     [08] EMAIL CHECK")
+        print("  [09] IOC TRIAGE        [10] IMAGE METADATA")
+        print("  [11] CASE LIST         [12] CREATE CASE")
+        print("  [13] RECORD LIST       [14] SYSTEM DOCTOR")
+        print("  [15] MODULE CATALOG    [16] SPF / DMARC")
+        print("  [17] REGISTER EVIDENCE [H] COMMAND GUIDE")
+        print("  [0] EXIT")
         try:
             choice = input("\nJARVIS@SEC-OPS > ").strip().lower()
         except (EOFError, KeyboardInterrupt):
@@ -78,22 +122,26 @@ def interactive_menu():
         if choice in ("0", "q", "quit", "exit"):
             print("JARVIS PRIME closed.")
             return
-        if choice not in actions:
-            print("Pilihan tidak dikenal.")
+        if choice in ("h", "help", "?"):
+            print_guide()
+            try: input("Tekan Enter untuk kembali...")
+            except (EOFError, KeyboardInterrupt): return
             continue
-        command, prompt = actions[choice]
+        if choice not in actions:
+            print("Pilihan tidak dikenal. Ketik H untuk panduan.")
+            continue
+        command, prompt, example = actions[choice]
         args = [command]
         if prompt:
+            print_guide(command)
             try:
-                value = input(f"{prompt}: ").strip()
+                value = input(f"{prompt} [{example}]: ").strip() or example
             except (EOFError, KeyboardInterrupt):
                 print("\nDibatalkan.")
                 continue
-            if not value:
-                print("Input kosong; dibatalkan.")
-                continue
             if command == "case-create":
-                args.extend(["--title", value, "--notes", input("Catatan (opsional): ").strip()])
+                notes = input("Catatan kasus (opsional): ").strip()
+                args.extend(["--title", value, "--notes", notes])
             else:
                 args.append(value)
         try:
@@ -103,13 +151,10 @@ def interactive_menu():
         except SystemExit as exc:
             if exc.code not in (0, None):
                 print(f"Perintah selesai dengan kode {exc.code}.")
-        if choice == "16":
-            return
         try:
             input("\nTekan Enter untuk kembali ke menu...")
         except (EOFError, KeyboardInterrupt):
             return
-
 
 def main(argv=None):
     if argv is None and len(sys.argv) == 1:
@@ -122,6 +167,8 @@ def main(argv=None):
     sub.add_parser("modules", help="show registered core modules and readiness")
     sub.add_parser("menu", help="open interactive terminal menu")
     sub.add_parser("tools", help="list tools in the unified suite")
+    guide = sub.add_parser("guide", help="show command usage and examples")
+    guide.add_argument("tool", nargs="?", help="optional command name")
     dns = sub.add_parser("dns", help="passive A/AAAA lookup"); dns.add_argument("hostname")
     dnsx = sub.add_parser("dns-records", help="query A/AAAA/MX/NS/TXT/CNAME records"); dnsx.add_argument("hostname")
     ipinfo = sub.add_parser("ip-info", help="approximate public IP location and ASN"); ipinfo.add_argument("address")
@@ -144,6 +191,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "menu":
         interactive_menu(); return
+    if args.command == "guide":
+        print_guide(args.tool); return
     try:
         if args.command in ("modules", "tools"): result = engine_status()
         elif args.command == "dns": result = dns_lookup(args.hostname)
