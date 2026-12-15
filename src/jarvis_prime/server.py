@@ -10,7 +10,7 @@ from . import __version__
 from .database import Database
 from .osint import classify_ip, dns_lookup
 from .web_audit import audit_website
-from .intelligence import dns_records, email_domain_check, ip_intelligence, tls_inspect, triage_indicator, reverse_dns_lookup, domain_mail_posture
+from .intelligence import dns_records, email_domain_check, ip_intelligence, tls_inspect, triage_indicator, reverse_dns_lookup, domain_mail_posture, dnssec_posture, rdap_lookup
 from .engine import engine_status
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -78,6 +78,14 @@ def osint_reverse_dns(address: str):
 @app.get("/api/osint/domain-posture")
 def osint_domain_posture(hostname: str):
     try: return domain_mail_posture(hostname)
+    except ValueError as exc: raise HTTPException(400,str(exc)) from exc
+@app.get("/api/osint/dnssec")
+def osint_dnssec(hostname: str):
+    try: return dnssec_posture(hostname)
+    except ValueError as exc: raise HTTPException(400,str(exc)) from exc
+@app.get("/api/osint/rdap")
+def osint_rdap(value: str):
+    try: return rdap_lookup(value)
     except ValueError as exc: raise HTTPException(400,str(exc)) from exc
 @app.get("/api/osint/tls")
 def osint_tls(hostname: str, port: int = 443):
