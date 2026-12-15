@@ -1,6 +1,6 @@
 """Network diagnostics: bounded single-host Nmap, DNS, WHOIS and traceroute."""
 from __future__ import annotations
-import ipaddress, json, re, shutil, socket, subprocess
+import ipaddress, json, re, shutil, socket, subprocess, xml.etree.ElementTree as ET
 from pathlib import Path
 from core.database import Database
 from core.ui import console, Table
@@ -13,7 +13,7 @@ def _host(value: str) -> str:
     except ValueError:
         try: host=value.encode("idna").decode("ascii").lower()
         except UnicodeError as exc: raise ValueError("Hostname tidak valid.") from exc
-        if not re.fullmatch(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}",host):
+        if not re.fullmatch(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}",host):
             raise ValueError("Hostname tidak valid.")
         return host
 
@@ -50,7 +50,35 @@ def nmap_service_scan(target: str, authorized: bool=False, confirmation: str="")
         raise PermissionError('Nmap membutuhkan --authorized dan --confirm "I OWN OR AM AUTHORIZED".')
     binary=shutil.which("nmap")
     if not binary: raise FileNotFoundError("nmap belum terpasang.")
-    return _run("nmap-service-scan",host,[binary,"-sV","-T3","--top-ports","100","--max-retries","1","--host-timeout","90s","--reason",host],100)
+    cmd=[binary,"-sV","-T3","--top-ports","100","--max-retries","1","--host-timeout","90s","--reason","-oX","-",host]
+    p=subprocess.run(cmd,capture_output=True,text=True,timeout=100)
+    raw=(p.stdout or "")+("\n"+p.stderr if p.stderr else "")
+    parsed={"command":cmd,"returncode":p.returncode,"hosts":[]}
+    if p.stdout.strip():
+        try:
+            root=ET.fromstring(p.stdout)
+            for node in root.findall("host"):
+                addresses=[x.attrib for x in node.findall("address")]
+                ports=[]
+                for port in node.findall(".//port"):
+                    state=port.find("state"); service=port.find("service")
+                    ports.append({"protocol":port.get("protocol"),"port":port.get("portid"),
+                      "state":state.get("state") if state is not None else None,
+                      "service":service.attrib if service is not None else {}})
+                parsed["hosts"].append({"addresses":addresses,"ports":ports})
+        except ET.ParseError:
+            parsed["parse_error"]="Nmap XML output could not be parsed."
+    sid=Database().save_session("nmap-service-scan",host,"SUCCESS" if p.returncode==0 else "FAILED",raw,parsed)
+    table=Table(title=f"Nmap service inventory · {host}")
+    table.add_column("PORT"); table.add_column("STATE"); table.add_column("SERVICE"); table.add_column("VERSION")
+    for item in parsed["hosts"]:
+        for port in item["ports"]:
+            service=port["service"]
+            table.add_row(f"{port['port']}/{port['protocol']}",str(port["state"]),
+              str(service.get("name","")), " ".join(str(service.get(k,"")) for k in ("product","version","extrainfo")).strip())
+    console.print(table)
+    console.print(f"[cyan]Session #{sid}[/cyan] [green]exit={p.returncode}[/green]")
+    return {"session_id":sid,**parsed,"raw_output":raw}
 
 def whois_lookup(target: str):
     host=_host(target); binary=shutil.which("whois")
