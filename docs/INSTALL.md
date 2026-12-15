@@ -68,3 +68,23 @@ Start: `jarvis-prime` or `jarvis-prime menu`. Exit from the menu with 0.
 ## Native package availability
 
 The GitHub installer is supported. A native package named `jarvis-prime` is not currently published in Kali/Debian, Homebrew, or official Termux repositories.
+
+
+## Optional external security utilities
+
+The Python core installs independently. To see which optional system programs are present:
+
+    jarvis-prime external-tools
+
+To display the package-manager command for Termux, Kali/Debian, Fedora, Arch, or macOS:
+
+    jarvis-prime setup-tools
+
+Review and run the displayed command yourself. Then run jarvis-prime external-tools again. Supported adapters:
+
+- Nmap: conservative TCP service inventory of one host; requires explicit authorization.
+- WHOIS: bounded public registration lookup; RDAP remains the preferred source.
+- ExifTool: metadata extraction from local files.
+- jq / OpenSSL: detected as optional system utilities.
+
+The installer does not silently install OS packages or use sudo. No credential brute-force, exploit automation, stealth scanning, or traffic-interception frameworks are included.
