@@ -181,7 +181,6 @@ def main(argv=None):
     metadata = sub.add_parser("metadata", help="read EXIF metadata from a local image"); metadata.add_argument("path")
     ioc = sub.add_parser("ioc-triage", help="normalize IP/domain/URL/SHA256 indicator"); ioc.add_argument("indicator")
     web = sub.add_parser("web-audit", help="low-impact authorized website configuration review"); web.add_argument("url"); web.add_argument("--output", help="write JSON report to this file")
-    serve = sub.add_parser("serve", help="start local dashboard and API"); serve.add_argument("--host", default="127.0.0.1"); serve.add_argument("--port", type=int, default=8000)
     cc = sub.add_parser("case-create", help="create an investigation case"); cc.add_argument("--title", required=True); cc.add_argument("--notes", default=""); _dbarg(cc)
     cl = sub.add_parser("case-list", help="list investigation cases"); cl.add_argument("--limit", type=int, default=100); _dbarg(cl)
     ra = sub.add_parser("record-add", help="add an intelligence record"); ra.add_argument("--kind", required=True); ra.add_argument("--value", required=True); ra.add_argument("--source", required=True); ra.add_argument("--case-id", type=int); _dbarg(ra)
@@ -213,10 +212,6 @@ def main(argv=None):
                 output_path.parent.mkdir(parents=True, exist_ok=True)
                 output_path.write_text(json.dumps(result, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
                 result["report_saved_to"] = str(output_path.resolve())
-        elif args.command == "serve":
-            os.environ["JARVIS_PRIME_HOST"] = args.host; os.environ["JARVIS_PRIME_PORT"] = str(args.port)
-            from .server import run
-            run(); return
         elif args.command == "evidence-verify":
             valid = verify_evidence(args.path, args.sha256); print(json.dumps({"valid": valid, "path": args.path}))
             if not valid: raise SystemExit(1)
