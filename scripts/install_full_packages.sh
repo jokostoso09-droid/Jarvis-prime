@@ -4,19 +4,29 @@ export DEBIAN_FRONTEND=noninteractive
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 say(){ printf '\n[JARVIS INSTALL] %s\n' "$*"; }
 fail(){ printf '[ERROR] %s\n' "$*" >&2; exit 1; }
-if [[ -n "${PREFIX:-}" && "$PREFIX" == *com.termux* ]]; then
-  OS=termux; BIN_DIR="$PREFIX/bin"
+# Detect Termux before generic Linux. Some launchers omit or alter PREFIX,
+# so also check Termux's canonical filesystem and pkg executable.
+if { [[ -n "${PREFIX:-}" && "$PREFIX" == *com.termux* ]] ||
+     [[ "${HOME:-}" == /data/data/com.termux/* ]] ||
+     { command -v pkg >/dev/null 2>&1 && [[ -d /data/data/com.termux/files/usr ]]; }; }; then
+  OS=termux
+  PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+  BIN_DIR="$PREFIX/bin"
 else
   case "$(uname -s)" in
-    Linux) OS=linux; BIN_DIR=/usr/local/bin
-      if [[ -r /etc/os-release ]]; then . /etc/os-release; fi ;;
+    Linux)
+      OS=linux; BIN_DIR=/usr/local/bin
+      if [[ -r /etc/os-release ]]; then . /etc/os-release; fi
+      ;;
     Darwin) OS=macos; BIN_DIR=/usr/local/bin ;;
     *) fail "OS tidak didukung." ;;
   esac
 fi
 say "Platform terdeteksi: $OS"
 if [[ "$OS" == linux ]]; then
-  command -v apt-get >/dev/null || fail "Installer full package membutuhkan Debian/Ubuntu/Kali apt."
+  if ! command -v apt-get >/dev/null 2>&1; then
+    fail "Linux terdeteksi tetapi apt-get tidak tersedia. Jika ini Termux, jalankan dari aplikasi Termux resmi; jika distro lain, gunakan installer distro yang sesuai."
+  fi
   if [[ $EUID -ne 0 ]]; then SUDO=sudo; else SUDO=""; fi
   $SUDO apt-get update -y
   SYSTEM_PACKAGES=(git python3 python3-venv python3-pip build-essential libpcap-dev libssl-dev
