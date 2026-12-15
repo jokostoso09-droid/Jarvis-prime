@@ -1,57 +1,59 @@
 # Installation Guide
 
-JARVIS PRIME supports Termux (Android), Linux, macOS, Windows PowerShell, and GitHub Codespaces. Python 3.10 or newer is required.
+JARVIS PRIME requires Python 3.10+ and supports Termux, Debian/Ubuntu/Kali Linux, Fedora/RHEL, Arch Linux/Manjaro, macOS, and GitHub Codespaces.
 
-## Termux (recommended for Android)
-
-1. Install Termux from a trusted source.
-2. Update packages and install curl:
+## Termux (Android)
 
     pkg update -y && pkg install -y curl
+    curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
 
-3. Run the installer:
+## Debian, Ubuntu, and Kali Linux
+
+    sudo apt update
+    sudo apt install -y git python3 python3-venv python3-pip
+    curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
+
+Kali Linux is Debian-based and uses the same commands. The installer uses an isolated virtual environment and does not modify system Python.
+
+## Fedora / RHEL family
+
+    sudo dnf install -y git python3
+    curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
+
+## Arch Linux / Manjaro
+
+    sudo pacman -S --needed git python
+    curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
+
+## macOS
+
+Install command-line tools if Git is unavailable:
+
+    xcode-select --install
+
+Install Python 3.10+ (Homebrew example):
+
+    brew install python
+
+Run installer:
 
     curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
 
-4. Start the dashboard:
+The launcher is placed in \`$HOME/.local/bin\`. If needed, add it to zsh PATH:
 
-    jarvis-prime serve
+    echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+    source ~/.zshrc
 
-5. Open http://127.0.0.1:8000 in the Android browser.
-
-## Manual Termux install
-
-    pkg update -y && pkg install -y git python
-    git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
-    cd Jarvis-prime
-    python -m pip install -e ".[web,intel]"
-    jarvis-prime init
-    jarvis-prime doctor
-    jarvis-prime serve
-
-## Linux / macOS
+## Manual install (supported Python platform)
 
     git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
     cd Jarvis-prime
     python3 -m venv .venv
-    source .venv/bin/activate
-    python -m pip install --upgrade pip
-    python -m pip install -e ".[web,intel]"
-    jarvis-prime init
-    jarvis-prime doctor
-    jarvis-prime serve
-
-## Windows PowerShell
-
-    git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
-    cd Jarvis-prime
-    py -m venv .venv
-    .venv\Scripts\Activate.ps1
-    python -m pip install --upgrade pip
-    python -m pip install -e ".[web,intel]"
-    jarvis-prime init
-    jarvis-prime doctor
-    jarvis-prime serve
+    .venv/bin/python -m pip install --upgrade pip
+    .venv/bin/python -m pip install -e ".[web,intel]"
+    .venv/bin/python -m jarvis_prime.cli init
+    .venv/bin/python -m jarvis_prime.cli doctor
+    .venv/bin/python -m jarvis_prime.cli serve
 
 ## GitHub Codespaces
 
@@ -63,29 +65,25 @@ JARVIS PRIME supports Termux (Android), Linux, macOS, Windows PowerShell, and Gi
     jarvis-prime init
     jarvis-prime serve --host 0.0.0.0 --port 8000
 
-5. Open port 8000 from the **Ports** tab. Keep its visibility private. The development dashboard does not provide authentication.
+5. Open port 8000 from the Ports tab. Keep visibility private; the development dashboard has no authentication.
 
-## Start, stop, update
+## Start and update
 
-Start: **jarvis-prime serve**
-
-Stop: press Ctrl+C in the terminal.
-
-Update a Git clone:
+Start: \`jarvis-prime serve\`. Stop with Ctrl+C.
 
     cd ~/JARVIS-PRIME
     git pull --ff-only
-    python -m pip install -e ".[web,intel]"
+    .venv/bin/python -m pip install --upgrade -e ".[web,intel]"
     jarvis-prime doctor
 
 ## Troubleshooting
 
-- **command not found:** reopen the Termux session, then run the editable install command from the repository folder.
-- **missing DNS or image support:** reinstall with python -m pip install -e ".[web,intel]".
-- **port already in use:** use jarvis-prime serve --port 8080, then open http://127.0.0.1:8080.
-- **dashboard says API offline:** make sure jarvis-prime serve is still running.
-- **installation fails:** include sanitized error output when opening an issue.
+- **command not found:** add \`$HOME/.local/bin\` to PATH on Linux/macOS, or reopen Termux.
+- **Python too old:** install Python 3.10+ and rerun the installer.
+- **venv missing on Debian/Kali:** install \`python3-venv\` using apt.
+- **port busy:** run \`jarvis-prime serve --port 8080\`.
+- **dashboard offline:** ensure the serve command is still running.
 
-## Package manager note
+## Native package availability
 
-The GitHub installer is available now. A native pkg install jarvis-prime package is not published in the official Termux package repositories. Do not use that command until a maintained Termux package repository is created and documented.
+The GitHub installer is supported. A native package named \`jarvis-prime\` is not currently published in Kali/Debian, Homebrew, or official Termux repositories. Do not assume \`apt install jarvis-prime\`, \`brew install jarvis-prime\`, or \`pkg install jarvis-prime\` is available.
