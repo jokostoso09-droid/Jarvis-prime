@@ -2,6 +2,8 @@
 
 Last reviewed: 2026-12-15
 
+Current development version: 0.7.0
+
 ## Product direction
 
 JARVIS PRIME is a terminal-only security operations and digital investigation toolkit. The interactive SEC-OPS HUD is the primary interface for Termux, Kali Linux, other Linux distributions, macOS, and GitHub Codespaces. The web dashboard, FastAPI server, and browser UI have been removed from the product.
@@ -27,11 +29,14 @@ JARVIS PRIME is a terminal-only security operations and digital investigation to
 | Evidence integrity | `evidence-add`, `evidence-verify` | Local SHA-256 |
 | Case management | `case-create`, `case-list` | Local SQLite |
 | Records | `record-add`, `record-list` | Provenance and local audit trail |
-| Diagnostics | `doctor`, `modules` | Dependency readiness |
+| Diagnostics | `doctor`, `modules` | Dependency readiness and external binary discovery |
+| Domain workflow | `assess-domain` | DNS, RDAP, DNSSEC, SPF/DMARC, TLS in one report |
+| IP workflow | `assess-ip` | IP intelligence, RDAP and reverse DNS in one report |
+| External tools | `external-tools`, `setup-tools`, `nmap-audit`, `whois`, `exiftool` | Optional system utility discovery and bounded adapters |
 
 ## Verification status
 
-The new terminal HUD, help guide, and terminal-only cleanup have been committed. GitHub Actions must complete on the latest commit before this revision is described as fully CI-verified. A real Termux device smoke test is still required.
+The terminal HUD, command guides, multi-module workflows, external utility discovery, and bounded Nmap/WHOIS/ExifTool adapters have been committed. GitHub Actions must complete on the latest commit before this revision is described as fully CI-verified. A real Termux device smoke test is still required.
 
 ## Installation
 
