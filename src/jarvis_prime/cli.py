@@ -62,8 +62,7 @@ def main():
             if args.output:
                 output_path = Path(args.output).expanduser()
                 output_path.parent.mkdir(parents=True, exist_ok=True)
-                output_path.write_text(json.dumps(result, indent=2, ensure_ascii=False, default=str) + "
-", encoding="utf-8")
+                output_path.write_text(json.dumps(result, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
                 result["report_saved_to"] = str(output_path.resolve())
         elif args.command == "serve":
             os.environ["JARVIS_PRIME_HOST"] = args.host; os.environ["JARVIS_PRIME_PORT"] = str(args.port)
