@@ -49,23 +49,31 @@ JARVIS PRIME is an open-source toolkit for **cybersecurity learning, authorized 
 
 ### Termux (Android)
 
-Install curl if needed:
-
     pkg update -y && pkg install -y curl
+    curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
 
-Run the one-command installer:
+### Debian / Ubuntu / Kali Linux
+
+    sudo apt update && sudo apt install -y git python3 python3-venv python3-pip
+    curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
+
+### Fedora / RHEL
+
+    sudo dnf install -y git python3
+    curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
+
+### Arch Linux / Manjaro
+
+    sudo pacman -S --needed git python
+    curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
+
+### macOS
+
+Install Python 3.10+ and Git (for example, `brew install python`), then run:
 
     curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
 
-Start the dashboard:
-
-    jarvis-prime serve
-
-Open **http://127.0.0.1:8000** in your Android browser.
-
-### Other platforms
-
-See the step-by-step [Installation Guide](docs/INSTALL.md) for Linux, macOS, Windows PowerShell, and GitHub Codespaces.
+The installer creates an isolated virtual environment and a `jarvis-prime` launcher. See the [Installation Guide](docs/INSTALL.md) for details.
 
 ## Commands
 
