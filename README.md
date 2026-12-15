@@ -99,6 +99,7 @@ The interface stays in your terminal. No browser or local web server is required
     jarvis-prime assess-ip 8.8.8.8
     jarvis-prime external-tools
     jarvis-prime setup-tools
+    jarvis-prime setup-tools --install --confirm-install "INSTALL OPTIONAL TOOLS"
     jarvis-prime whois example.org
     jarvis-prime exiftool ./photo.jpg
 
