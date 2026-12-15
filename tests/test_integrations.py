@@ -1,0 +1,35 @@
+import subprocess
+import pytest
+from jarvis_prime import integrations
+
+
+def test_nmap_requires_explicit_authorization():
+    with pytest.raises(ValueError, match="Wajib"):
+        integrations.nmap_single_host_audit("example.org")
+
+
+def test_nmap_rejects_url_and_cidr_before_running(monkeypatch):
+    monkeypatch.setattr(integrations.shutil, "which", lambda _name: "/usr/bin/nmap")
+    with pytest.raises(ValueError):
+        integrations.nmap_single_host_audit("https://example.org", True, "I OWN OR AM AUTHORIZED")
+    with pytest.raises(ValueError):
+        integrations.nmap_single_host_audit("192.0.2.0/24", True, "I OWN OR AM AUTHORIZED")
+
+
+def test_nmap_parses_xml_with_bounded_command(monkeypatch):
+    monkeypatch.setattr(integrations.shutil, "which", lambda _name: "/usr/bin/nmap")
+    captured = {}
+    xml = '<nmaprun><host><address addr="192.0.2.10"/><ports><port protocol="tcp" portid="443"><state state="open"/><service name="https" product="test" version="1"/></port></ports></host></nmaprun>'
+    def fake_run(command, **kwargs):
+        captured["command"] = command
+        captured.update(kwargs)
+        return subprocess.CompletedProcess(command, 0, xml, "")
+    monkeypatch.setattr(integrations.subprocess, "run", fake_run)
+    result = integrations.nmap_single_host_audit("192.0.2.10", True, "I OWN OR AM AUTHORIZED")
+    assert result["status"] == "COMPLETED"
+    assert result["hosts"][0]["ports"][0]["port"] == 443
+    assert "--top-ports" in captured["command"]
+    assert "100" in captured["command"]
+    assert "-oX" in captured["command"]
+    assert captured["timeout"] == 330
+    assert "-sU" not in captured["command"]
