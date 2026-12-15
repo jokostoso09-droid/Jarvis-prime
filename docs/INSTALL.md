@@ -13,8 +13,6 @@ JARVIS PRIME requires Python 3.10+ and supports Termux, Debian/Ubuntu/Kali Linux
     sudo apt install -y git python3 python3-venv python3-pip
     curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
 
-Kali Linux is Debian-based and uses the same commands. The installer uses an isolated virtual environment and does not modify system Python.
-
 ## Fedora / RHEL family
 
     sudo dnf install -y git python3
@@ -27,24 +25,11 @@ Kali Linux is Debian-based and uses the same commands. The installer uses an iso
 
 ## macOS
 
-Install command-line tools if Git is unavailable:
-
-    xcode-select --install
-
-Install Python 3.10+ (Homebrew example):
-
-    brew install python
-
-Run installer:
+Install Git and Python 3.10+ (Homebrew example: `brew install python`), then run:
 
     curl -fsSL https://raw.githubusercontent.com/jokostoso09-droid/Jarvis-prime/main/install.sh | bash
 
-The launcher is placed in \`$HOME/.local/bin\`. If needed, add it to zsh PATH:
-
-    echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
-    source ~/.zshrc
-
-## Manual install (supported Python platform)
+## Manual install
 
     git clone https://github.com/jokostoso09-droid/Jarvis-prime.git
     cd Jarvis-prime
@@ -53,37 +38,33 @@ The launcher is placed in \`$HOME/.local/bin\`. If needed, add it to zsh PATH:
     .venv/bin/python -m pip install -e ".[intel]"
     .venv/bin/python -m jarvis_prime.cli init
     .venv/bin/python -m jarvis_prime.cli doctor
-    .venv/bin/python -m jarvis_prime.cli menu
 
 ## GitHub Codespaces
 
-1. Open the repository on GitHub.
-2. Select **Code → Codespaces → Create codespace**.
-3. Wait for the devcontainer to finish installing dependencies.
-4. Run:
-
-    jarvis-prime init
-    jarvis-prime serve --host 0.0.0.0 --port 8000
-
-5. Open port 8000 from the Ports tab. Keep visibility private; the development dashboard has no authentication.
+Create a Codespace for the repository, then run `jarvis-prime` to open the terminal menu or `jarvis-prime guide` to view examples.
 
 ## Start and update
 
-Start: \`jarvis-prime serve\`. Stop with Ctrl+C.
+Start: `jarvis-prime` or `jarvis-prime menu`. Exit from the menu with 0.
 
     cd ~/JARVIS-PRIME
     git pull --ff-only
     .venv/bin/python -m pip install --upgrade -e ".[intel]"
     jarvis-prime doctor
 
+## Help
+
+- `jarvis-prime guide`: all commands, descriptions, and examples.
+- `jarvis-prime guide rdap`: guide for one command.
+- `jarvis-prime rdap --help`: detailed command options.
+- `jarvis-prime --help`: top-level CLI help.
+
 ## Troubleshooting
 
-- **command not found:** add \`$HOME/.local/bin\` to PATH on Linux/macOS, or reopen Termux.
+- **command not found:** add `$HOME/.local/bin` to PATH on Linux/macOS, or reopen Termux.
 - **Python too old:** install Python 3.10+ and rerun the installer.
-- **venv missing on Debian/Kali:** install \`python3-venv\` using apt.
-- **port busy:** run \`jarvis-prime serve --port 8080\`.
-- **dashboard offline:** ensure the serve command is still running.
+- **venv missing on Debian/Kali:** install `python3-venv` using apt.
 
 ## Native package availability
 
-The GitHub installer is supported. A native package named \`jarvis-prime\` is not currently published in Kali/Debian, Homebrew, or official Termux repositories. Do not assume \`apt install jarvis-prime\`, \`brew install jarvis-prime\`, or \`pkg install jarvis-prime\` is available.
+The GitHub installer is supported. A native package named `jarvis-prime` is not currently published in Kali/Debian, Homebrew, or official Termux repositories.
