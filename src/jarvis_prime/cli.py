@@ -227,7 +227,7 @@ def interactive_menu():
 def _print_result(result):
     """Render concise workflow/tool summaries before the full structured data."""
     cyan, green, yellow, reset = "\033[96m", "\033[92m", "\033[93m", "\033[0m"
-    if isinstance(result, dict) and "external_tools" in result:
+    if isinstance(result, dict) and "external_tools" in result and "modules" not in result:
         print(cyan + "\nJARVIS PRIME // EXTERNAL TOOL STATUS" + reset)
         for tool in result["external_tools"]:
             state = green + "READY" + reset if tool["installed"] else yellow + "NOT INSTALLED" + reset
