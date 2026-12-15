@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 export DEBIAN_FRONTEND=noninteractive
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 say(){ printf '\n[JARVIS INSTALL] %s\n' "$*"; }
 fail(){ printf '[ERROR] %s\n' "$*" >&2; exit 1; }
-if [[ -n "\${PREFIX:-}" && "$PREFIX" == *com.termux* ]]; then
+if [[ -n "${PREFIX:-}" && "$PREFIX" == *com.termux* ]]; then
   OS=termux; BIN_DIR="$PREFIX/bin"
 else
   case "$(uname -s)" in
@@ -22,7 +22,7 @@ if [[ "$OS" == linux ]]; then
   SYSTEM_PACKAGES=(git python3 python3-venv python3-pip build-essential libpcap-dev libssl-dev
     nmap netcat-openbsd traceroute dnsutils whois tshark whatweb nikto gobuster ffuf
     libimage-exiftool-perl yara binwalk foremost clamav sleuthkit)
-  for package in "\${SYSTEM_PACKAGES[@]}"; do
+  for package in "${SYSTEM_PACKAGES[@]}"; do
     say "Installing $package"
     if ! $SUDO apt-get install -y "$package"; then say "SKIP: package $package unavailable in configured repositories."; fi
   done
@@ -30,7 +30,7 @@ elif [[ "$OS" == termux ]]; then
   command -v pkg >/dev/null || fail "pkg tidak ditemukan; gunakan Termux resmi."
   pkg update -y
   TERMUX_PACKAGES=(git python clang make libpcap openssl nmap netcat-openbsd traceroute dnsutils whois exiftool yara binwalk clamav)
-  for package in "\${TERMUX_PACKAGES[@]}"; do
+  for package in "${TERMUX_PACKAGES[@]}"; do
     say "Installing $package"
     pkg install -y "$package" || say "SKIP: $package tidak tersedia pada repository Termux aktif."
   done
@@ -48,18 +48,22 @@ PYTHON_BIN="$(command -v python3 || command -v python)"
 VENV="$ROOT/.venv/bin/python"
 "$VENV" -m pip install --upgrade pip setuptools wheel
 "$VENV" -m pip install -r "$ROOT/requirements.txt"
-"$VENV" -m pip install sherlock-project maigret holehe theHarvester volatility3
+for package in sherlock-project maigret holehe theHarvester volatility3; do
+  "$VENV" -m pip install "$package" || say "SKIP: Python package $package gagal dipasang; cek log pip di atas."
+done
 if command -v freshclam >/dev/null 2>&1; then
   say "Memulai update signature ClamAV secara background"
   mkdir -p "$ROOT/data"
   nohup freshclam --quiet >"$ROOT/data/freshclam.log" 2>&1 </dev/null &
 fi
 mkdir -p "$BIN_DIR"
-cat > "$BIN_DIR/jarvis" <<EOF
+cat > "$ROOT/jarvis" <<EOF
 #!/usr/bin/env bash
 exec "$VENV" "$ROOT/main.py" "\$@"
 EOF
-chmod 755 "$BIN_DIR/jarvis" "$ROOT/scripts/install_full_packages.sh" "$ROOT/main.py"
+chmod 755 "$ROOT/jarvis"
+ln -sf "$ROOT/jarvis" "$BIN_DIR/jarvis"
+chmod 755 "$ROOT/scripts/install_full_packages.sh" "$ROOT/main.py"
 if [[ "$OS" == termux ]]; then
   ln -sf "$BIN_DIR/jarvis" "$BIN_DIR/jarvis-prime"
 else
