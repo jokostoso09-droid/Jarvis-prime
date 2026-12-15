@@ -16,7 +16,9 @@ class ModuleSpec:
 
 MODULES = (
     ModuleSpec("ip-intel", "IP & Geolocation", "OSINT", "Public IP classification and approximate network geolocation/ASN.", "cli+dashboard"),
-    ModuleSpec("domain-dns", "Domain & DNS", "OSINT", "A, AAAA, MX, NS, TXT and CNAME lookups.", "cli+dashboard", ("dns",)),
+    ModuleSpec("domain-dns", "Domain & DNS", "OSINT", "A, AAAA, MX, NS, TXT, CNAME and CAA lookups.", "cli+dashboard", ("dns",)),
+    ModuleSpec("dnssec-posture", "DNSSEC Posture", "OSINT", "Public DS/DNSKEY record presence; not cryptographic validation.", "cli+dashboard", ("dns",)),
+    ModuleSpec("rdap-registration", "RDAP Registration", "OSINT", "Public domain/IP registration data from RDAP.", "cli+dashboard"),
     ModuleSpec("mail-posture", "SPF & DMARC Posture", "OSINT", "Review public SPF and DMARC TXT policy presence.", "cli+dashboard", ("dns",)),
     ModuleSpec("reverse-dns", "Reverse DNS", "OSINT", "PTR lookup for a globally routable IP address.", "cli+dashboard"),
     ModuleSpec("tls-inspector", "TLS Inspector", "WEB_SECURITY", "One TLS handshake and certificate expiry inspection.", "cli+dashboard"),
