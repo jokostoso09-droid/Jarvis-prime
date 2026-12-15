@@ -13,7 +13,7 @@ import socket
 import ssl
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, quote
 from urllib.request import Request, urlopen
 
 from .osint import classify_ip
@@ -89,7 +89,7 @@ def dns_records(hostname: str) -> dict:
     resolver = dns.resolver.Resolver()
     resolver.lifetime = TIMEOUT
     output = {"hostname": host, "source": "DNS resolver", "checked_at": datetime.now(timezone.utc).isoformat(), "records": {}}
-    for record_type in ("A", "AAAA", "MX", "NS", "TXT", "CNAME", "CAA"):
+    for record_type in ("A", "AAAA", "MX", "NS", "TXT", "CNAME", "CAA", "DS", "DNSKEY"):
         try:
             answers = resolver.resolve(host, record_type, raise_on_no_answer=False)
             output["records"][record_type] = [item.to_text() for item in answers] if answers.rrset else []
@@ -296,3 +296,126 @@ def domain_mail_posture(hostname: str) -> dict:
             "DNS results can be cached and may change after this check.",
         ],
     }
+
+
+
+def dnssec_posture(hostname: str) -> dict:
+    """Check public DS/DNSKEY record presence; this is not cryptographic validation."""
+    host = hostname.strip().rstrip(".").encode("idna").decode("ascii").lower()
+    if (not host or len(host) > 253 or "." not in host or "/" in host
+            or " " in host or any(not label or len(label) > 63 for label in host.split("."))):
+        raise ValueError("Provide a valid domain name, not a URL or path")
+    records = dns_records(host)["records"]
+    ds = records.get("DS", [])
+    dnskey = records.get("DNSKEY", [])
+    if ds and dnskey:
+        status = "RECORDS_PRESENT"
+    elif ds or dnskey:
+        status = "PARTIAL_CONFIGURATION"
+    else:
+        status = "NO_DNSSEC_RECORDS_OBSERVED"
+    return {
+        "domain": host,
+        "status": status,
+        "ds_records": ds,
+        "dnskey_records": dnskey,
+        "source": "Public DNS resolver via dnspython",
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "limitations": [
+            "Record presence is not proof that DNSSEC signatures validate.",
+            "This check does not perform a chain-of-trust or cryptographic validation.",
+            "Resolver behavior, delegation, and DNS caching can affect observations.",
+        ],
+    }
+
+
+def _rdap_lookup(path: str) -> dict:
+    """Query the fixed rdap.org bootstrap service with bounded response handling."""
+    url = "https://rdap.org/" + path
+    request = Request(url, headers={
+        "User-Agent": USER_AGENT,
+        "Accept": "application/rdap+json, application/json",
+    })
+    try:
+        with urlopen(request, timeout=TIMEOUT) as response:
+            if response.status != 200:
+                raise ValueError(f"RDAP provider returned HTTP {response.status}")
+            raw = response.read(1024 * 1024 + 1)
+            if len(raw) > 1024 * 1024:
+                raise ValueError("RDAP response exceeded the 1 MiB safety limit")
+            payload = json.loads(raw)
+    except Exception as exc:
+        from urllib.error import HTTPError
+        if isinstance(exc, HTTPError) and exc.code == 404:
+            return {
+                "status": "NOT_FOUND",
+                "source": "rdap.org",
+                "checked_at": datetime.now(timezone.utc).isoformat(),
+                "note": "The RDAP service did not return a registration object for this query.",
+            }
+        if isinstance(exc, ValueError):
+            raise
+        raise ValueError(f"RDAP lookup unavailable: {exc}") from exc
+    if not isinstance(payload, dict) or not payload.get("objectClassName"):
+        raise ValueError("RDAP provider returned an unexpected response")
+    events = []
+    for event in payload.get("events", []):
+        if isinstance(event, dict) and event.get("eventAction"):
+            events.append({"action": event.get("eventAction"), "date": event.get("eventDate")})
+    entities = []
+    for entity in payload.get("entities", []):
+        if isinstance(entity, dict):
+            roles, handle = entity.get("roles", []), entity.get("handle")
+            if roles or handle:
+                entities.append({"handle": handle, "roles": roles})
+    return {
+        "status": "FOUND",
+        "object_class": payload.get("objectClassName"),
+        "handle": payload.get("handle"),
+        "ldh_name": payload.get("ldhName"),
+        "name": payload.get("name"),
+        "country": payload.get("country"),
+        "start_address": payload.get("startAddress"),
+        "end_address": payload.get("endAddress"),
+        "ip_version": payload.get("ipVersion"),
+        "port43": payload.get("port43"),
+        "events": events,
+        "entities": entities,
+        "nameservers": [
+            item.get("ldhName") for item in payload.get("nameservers", [])
+            if isinstance(item, dict) and item.get("ldhName")
+        ],
+        "source": "rdap.org (RDAP bootstrap/registry response)",
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "note": "Registration data may be redacted, delayed, or inaccurate; it does not identify the current user of a domain or IP.",
+    }
+
+
+def rdap_lookup(value: str) -> dict:
+    """Look up public RDAP registration data for an IP address or domain."""
+    item = value.strip()
+    if not item or len(item) > 253 or "://" in item or "/" in item or "@" in item:
+        raise ValueError("Provide a public IP address or domain name, not a URL")
+    try:
+        ip = ipaddress.ip_address(item)
+    except ValueError:
+        try:
+            host = item.rstrip(".").encode("idna").decode("ascii").lower()
+        except UnicodeError as exc:
+            raise ValueError("Invalid domain name") from exc
+        labels = host.split(".")
+        label_re = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+        if (len(host) > 253 or len(labels) < 2
+                or any(not label_re.fullmatch(label) for label in labels)
+                or not labels[-1].isalpha() and not labels[-1].startswith("xn--")):
+            raise ValueError("Provide a valid public domain name or IP address")
+        result = _rdap_lookup("domain/" + quote(host, safe="."))
+        result["query"] = host
+        result["query_type"] = "domain"
+        return result
+    if not ip.is_global:
+        raise ValueError("RDAP IP lookup accepts globally routable IP addresses only")
+    result = _rdap_lookup("ip/" + quote(ip.compressed, safe=":."))
+    result["query"] = ip.compressed
+    result["query_type"] = "ip"
+    return result
