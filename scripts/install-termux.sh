@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -Eeuo pipefail
-if [[ -z "\${PREFIX:-}" || "$PREFIX" != *com.termux* ]]; then echo "Jalankan dari aplikasi Termux resmi." >&2; exit 1; fi
+if [[ -z "${PREFIX:-}" || "$PREFIX" != *com.termux* ]]; then echo "Jalankan dari aplikasi Termux resmi." >&2; exit 1; fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 pkg update -y
 pkg install -y python git
