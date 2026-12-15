@@ -7,7 +7,7 @@ pkg install -y python git
 cd "$ROOT"
 python -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -e ".[web,intel]"
+.venv/bin/python -m pip install -e ".[intel]"
 .venv/bin/python -m jarvis_prime.cli init
 cat > "$PREFIX/bin/jarvis-prime" <<EOF
 #!/data/data/com.termux/files/usr/bin/bash
@@ -15,4 +15,4 @@ exec "$ROOT/.venv/bin/python" -m jarvis_prime.cli "\$@"
 EOF
 chmod 755 "$PREFIX/bin/jarvis-prime"
 jarvis-prime doctor
-echo "Siap. Jalankan: jarvis-prime serve"
+echo "Siap. Jalankan: jarvis-prime"
