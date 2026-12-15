@@ -41,7 +41,6 @@ JARVIS PRIME is an open-source toolkit for **cybersecurity learning, authorized 
 | Digital Forensics | SHA-256 evidence registration and integrity verification | CLI + database |
 | IOC Triage | IP/domain/URL/SHA-256 normalization; no invented reputation verdict | CLI |
 | Case Management | SQLite cases, records and audit events | CLI |
-| GEOINT Map | Map coordinates explicitly supplied by the operator | Dashboard |
 
 **Honest results are a core feature.** A module reports missing dependencies, unavailable providers, or unsupported operations instead of fabricating a successful result. Geolocation is an estimate for an IP network—not a person's live location. EXIF can be absent or altered. A hash match verifies content consistency against a known digest; it does not prove provenance.
 
@@ -155,7 +154,6 @@ Every push and pull request runs the test matrix on Python 3.10, 3.11, and 3.12.
 - Website audit is intentionally limited to one bounded HTTP request, does not crawl, does not follow redirects, and does not exploit the target.
 - TLS inspection performs one handshake against publicly routable addresses.
 - Passive lookups can contact third-party DNS or geolocation providers; review their privacy policies before use.
-- The development dashboard has no authentication. Bind it to localhost and do not expose it publicly.
 - No credential theft, password spraying, brute force, stealth scanning, exploit automation, malware, or unauthorized data extraction.
 
 Read [SECURITY.md](docs/SECURITY.md) before reporting a vulnerability.
