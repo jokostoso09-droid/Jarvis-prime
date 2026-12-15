@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">JARVIS PRIME Security Operations Center</title>
+<desc id="desc">Futuristic dark cyan and green terminal banner for JARVIS PRIME.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#02080d"/><stop offset=".55" stop-color="#06232d"/><stop offset="1" stop-color="#01070b"/></linearGradient>
+ <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#00eaff"/><stop offset="1" stop-color="#56ff35"/></linearGradient>
+ <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#0b6472" stroke-opacity=".25"/></pattern>
+</defs>
+<rect width="1200" height="360" rx="18" fill="url(#bg)"/><rect width="1200" height="360" rx="18" fill="url(#grid)"/>
+<path d="M0 280H1200M0 72H1200" stroke="#00dfff" stroke-opacity=".4"/>
+<circle cx="1040" cy="180" r="115" fill="none" stroke="#00dfff" stroke-opacity=".2" stroke-width="2"/><circle cx="1040" cy="180" r="85" fill="none" stroke="#56ff35" stroke-opacity=".28"/><circle cx="1040" cy="180" r="55" fill="none" stroke="#00dfff" stroke-opacity=".25"/>
+<path d="M925 180H1155M1040 65V295M960 100L1120 260M1120 100L960 260" stroke="#00dfff" stroke-opacity=".25"/>
+<path d="M1040 180L1110 112" stroke="#56ff35" stroke-width="3" stroke-linecap="round"/><circle cx="1040" cy="180" r="5" fill="#56ff35"/>
+<text x="68" y="112" fill="#56ff35" font-family="monospace" font-size="20" letter-spacing="6">OPEN-SOURCE SECURITY TOOLKIT</text>
+<text x="64" y="198" fill="#00eaff" font-family="monospace" font-size="72" font-weight="bold" letter-spacing="4">J.A.R.V.I.S.</text>
+<text x="70" y="244" fill="#e1fbff" font-family="monospace" font-size="26" letter-spacing="7">PRIME // SEC-OPS</text>
+<text x="70" y="302" fill="#8bdce5" font-family="monospace" font-size="17">COLLECT • ANALYZE • VERIFY • LEARN</text>
+<rect x="64" y="326" width="1070" height="3" rx="2" fill="url(#glow)"/>
+<text x="1132" y="48" text-anchor="end" fill="#56ff35" font-family="monospace" font-size="13">SYSTEM READY // AUTHORIZED USE</text>
+</svg>
