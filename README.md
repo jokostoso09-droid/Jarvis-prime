@@ -139,12 +139,12 @@ From the cloned repository directory:
 
     cd ~/JARVIS-PRIME
     git pull --ff-only
-    python -m pip install -e ".[web,intel]"
+    python -m pip install -e ".[intel]"
     jarvis-prime doctor
 
 ## Development and tests
 
-    python -m pip install -e ".[web,intel,test]"
+    python -m pip install -e ".[intel,test]"
     python -m compileall -q src tests
     python -m pytest -q
 
