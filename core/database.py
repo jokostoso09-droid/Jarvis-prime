@@ -1,9 +1,10 @@
 """SQLite session store and external-tool registry."""
 from __future__ import annotations
 import json, sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Iterator
 
 SCHEMA = """
 PRAGMA journal_mode=WAL;
@@ -21,17 +22,28 @@ def utcnow():
     return datetime.now(timezone.utc).isoformat()
 class Database:
     def __init__(self,path="data/jarvis_prime.db"):
-        self.path=Path(path).expanduser(); self.path.parent.mkdir(parents=True,exist_ok=True)
+        self.path=Path(path).expanduser()
+        self.path.parent.mkdir(parents=True,exist_ok=True)
         with self.connect() as conn: conn.executescript(SCHEMA)
-    def connect(self):
-        conn=sqlite3.connect(self.path,timeout=20); conn.row_factory=sqlite3.Row
-        conn.execute("PRAGMA busy_timeout=20000"); conn.execute("PRAGMA journal_mode=WAL")
-        return conn
+    @contextmanager
+    def connect(self) -> Iterator[sqlite3.Connection]:
+        conn=sqlite3.connect(self.path,timeout=20)
+        conn.row_factory=sqlite3.Row
+        conn.execute("PRAGMA busy_timeout=20000")
+        conn.execute("PRAGMA journal_mode=WAL")
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
     def save_session(self,module,target,status,raw_output,parsed=None,data_state="RAW_AND_PARSED"):
         with self.connect() as conn:
             cur=conn.execute("""INSERT INTO scan_sessions
               (timestamp,module,target,status,data_state,raw_output,parsed_json) VALUES(?,?,?,?,?,?,?)""",
-              (utcnow(),module,target,status,data_state,raw_output,
+              (utcnow(),module,target,status,data_state,
                json.dumps(parsed if parsed is not None else {},ensure_ascii=False,default=str)))
             return int(cur.lastrowid)
     def upsert_tool(self,name,category,path,version,installed):
