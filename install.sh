@@ -66,7 +66,7 @@ VENV_DIR="$INSTALL_DIR/.venv"
 say "Membuat/memperbarui virtual environment"
 "$PYTHON_BIN" -m venv "$VENV_DIR"
 "$VENV_DIR/bin/python" -m pip install --upgrade pip
-"$VENV_DIR/bin/python" -m pip install -e ".[web,intel]"
+"$VENV_DIR/bin/python" -m pip install -e ".[intel]"
 "$VENV_DIR/bin/python" -m jarvis_prime.cli init
 if [[ "$PLATFORM" == "termux" ]]; then BIN_DIR="$PREFIX/bin"; else BIN_DIR="$HOME/.local/bin"; fi
 mkdir -p "$BIN_DIR"
@@ -77,7 +77,7 @@ EOF
 chmod 755 "$BIN_DIR/jarvis-prime"
 say "Menjalankan pemeriksaan kesehatan"
 "$BIN_DIR/jarvis-prime" doctor
-printf '\nINSTALLATION COMPLETE\nJalankan dashboard: jarvis-prime serve\nPemeriksaan: jarvis-prime doctor\nDashboard lokal: http://127.0.0.1:8000\n'
+printf '\nINSTALLATION COMPLETE\nJalankan terminal: jarvis-prime\nPanduan: jarvis-prime guide\nPemeriksaan: jarvis-prime doctor\n'
 if [[ "$PLATFORM" != "termux" && ":$PATH:" != *":$BIN_DIR:"* ]]; then
   printf '\nTambahkan ke PATH:\n  export PATH="%s:$PATH"\n' "$BIN_DIR"
 fi
