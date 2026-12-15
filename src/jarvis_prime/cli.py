@@ -6,7 +6,8 @@ from .database import Database
 from .evidence import register_evidence, verify_evidence
 from .osint import dns_lookup
 from .web_audit import audit_website
-from .intelligence import dns_records, email_domain_check, image_metadata, ip_intelligence, tls_inspect, triage_indicator\nfrom .engine import engine_status
+from .intelligence import dns_records, email_domain_check, image_metadata, ip_intelligence, tls_inspect, triage_indicator
+from .engine import engine_status
 
 def _dbarg(parser):
     parser.add_argument("--db", default="data/jarvis_prime.db", help="SQLite database path")
