@@ -89,7 +89,7 @@ def dns_records(hostname: str) -> dict:
     resolver = dns.resolver.Resolver()
     resolver.lifetime = TIMEOUT
     output = {"hostname": host, "source": "DNS resolver", "checked_at": datetime.now(timezone.utc).isoformat(), "records": {}}
-    for record_type in ("A", "AAAA", "MX", "NS", "TXT", "CNAME"):
+    for record_type in ("A", "AAAA", "MX", "NS", "TXT", "CNAME", "CAA"):
         try:
             answers = resolver.resolve(host, record_type, raise_on_no_answer=False)
             output["records"][record_type] = [item.to_text() for item in answers] if answers.rrset else []
