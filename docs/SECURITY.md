@@ -12,7 +12,6 @@ JARVIS PRIME is intended for defensive cybersecurity education, passive public-d
 - Email checks validate syntax and public MX configuration only; they do not probe mailboxes.
 - IOC triage normalizes indicators. Unless a threat-intelligence provider is explicitly configured, reputation is marked NOT_CHECKED.
 - Local evidence hashing records content digests; a digest does not establish chain of custody or provenance by itself.
-- The local development dashboard has no authentication. Keep it bound to localhost. If using Codespaces, keep forwarded port visibility private.
 
 ## Reporting a vulnerability
 
@@ -23,3 +22,8 @@ Do not include live credentials, access tokens, private evidence, personal data,
 ## Out of scope
 
 Credential theft, password spraying, brute force, stealth scanning, exploit automation, malware, persistence, evasion, and unauthorized data extraction are outside the project's purpose.
+
+- The unified CLI runs locally in the terminal; API keys are loaded from a local .env file and must never be committed.
+- Nmap is restricted to a single explicitly authorized host and a conservative top-100 TCP service inventory.
+- Directory discovery is separately gated by an explicit authorization confirmation.
+- Malware samples are never executed by the forensics module; YARA rules must be supplied by the operator.
