@@ -80,7 +80,11 @@ To display the package-manager command for Termux, Kali/Debian, Fedora, Arch, or
 
     jarvis-prime setup-tools
 
-Review and run the displayed command yourself. Then run jarvis-prime external-tools again. Supported adapters:
+You can review and run the displayed command yourself, or explicitly authorize JARVIS to invoke the package manager:
+
+    jarvis-prime setup-tools --install --confirm-install "INSTALL OPTIONAL TOOLS"
+
+The installer asks for an exact confirmation phrase and uses the detected package manager. Then run jarvis-prime external-tools again. Supported adapters:
 
 - Nmap: conservative TCP service inventory of one host; requires explicit authorization.
 - WHOIS: bounded public registration lookup; RDAP remains the preferred source.
