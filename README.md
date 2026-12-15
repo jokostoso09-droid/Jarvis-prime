@@ -41,6 +41,9 @@ JARVIS PRIME is an open-source toolkit for **cybersecurity learning, authorized 
 | Digital Forensics | SHA-256 evidence registration and integrity verification | CLI + database |
 | IOC Triage | IP/domain/URL/SHA-256 normalization; no invented reputation verdict | CLI |
 | Case Management | SQLite cases, records and audit events | CLI |
+| Combined Domain Workflow | DNS + RDAP + DNSSEC + SPF/DMARC + TLS in one report | CLI |
+| Combined IP Workflow | IP intelligence + RDAP + reverse DNS in one report | CLI |
+| External Tool Bridge | Nmap (single-host authorized inventory), WHOIS and ExifTool adapters; detects jq/OpenSSL | CLI |
 
 **Honest results are a core feature.** A module reports missing dependencies, unavailable providers, or unsupported operations instead of fabricating a successful result. Geolocation is an estimate for an IP network—not a person's live location. EXIF can be absent or altered. A hash match verifies content consistency against a known digest; it does not prove provenance.
 
@@ -90,11 +93,30 @@ Choose a numbered tool, enter the requested domain/IP/path, and the result is pr
 
 The interface stays in your terminal. No browser or local web server is required.
 
+### Multi-tool workflows and external utilities
+
+    jarvis-prime assess-domain example.org
+    jarvis-prime assess-ip 8.8.8.8
+    jarvis-prime external-tools
+    jarvis-prime setup-tools
+    jarvis-prime whois example.org
+    jarvis-prime exiftool ./photo.jpg
+
+Install optional system utilities using the command shown by jarvis-prime setup-tools, then check detection with jarvis-prime external-tools. Nmap inventory is limited to one host and requires explicit authorization:
+
+    jarvis-prime nmap-audit YOUR_AUTHORIZED_HOST --authorized --confirm "I OWN OR AM AUTHORIZED"
+
+Nmap uses a conservative TCP top-100 service inventory profile. It does not run NSE scripts, UDP scans, evasion, or brute-force checks. Core JARVIS modules continue to work without optional binaries.
+
 ## Commands
 
     # System health and capabilities
     jarvis-prime doctor
     jarvis-prime modules
+    jarvis-prime assess-domain example.org
+    jarvis-prime assess-ip 8.8.8.8
+    jarvis-prime external-tools
+    jarvis-prime setup-tools
 
     # Passive intelligence
     jarvis-prime dns example.org
