@@ -10,7 +10,7 @@ from . import __version__
 from .database import Database
 from .osint import classify_ip, dns_lookup
 from .web_audit import audit_website
-from .intelligence import dns_records, email_domain_check, ip_intelligence, tls_inspect, triage_indicator
+from .intelligence import dns_records, email_domain_check, ip_intelligence, tls_inspect, triage_indicator\nfrom .engine import engine_status
 
 WEB = Path(__file__).resolve().parent / "web"
 db = Database(os.environ.get("JARVIS_PRIME_DB", "data/jarvis_prime.db"))
@@ -32,8 +32,8 @@ class IndicatorInput(BaseModel):
 def dashboard(): return FileResponse(WEB / "index.html")
 @app.get("/api/status")
 def status():
-    return {"status":"ok","name":"JARVIS PRIME","version":__version__,"database":str(db.path),"modules":["cases","records","dns","dns-records","ip","ip-geolocation","tls","email-domain","ioc-triage","website-audit","evidence-core"]}
-@app.get("/api/cases")
+    return {"status":"ok","name":"JARVIS PRIME","version":__version__,"database":str(db.path),"modules":engine_status()["modules"],"engine":engine_status()["engine"]}
+@app.get("/api/modules")\ndef modules(): return engine_status()\n\n@app.get("/api/cases")
 def cases(): return {"items":db.list_investigations(200)}
 @app.post("/api/cases", status_code=201)
 def create_case(payload: CaseInput):
