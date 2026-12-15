@@ -30,6 +30,8 @@ def test_audit_checks_each_set_cookie_header(monkeypatch):
             self.headers = Message()
             self.headers.add_header("Set-Cookie", "session=abc; Secure; HttpOnly; SameSite=Lax")
             self.headers.add_header("Set-Cookie", "prefs=dark")
+            self.headers.add_header("Access-Control-Allow-Origin", "*")
+            self.headers.add_header("Access-Control-Allow-Credentials", "true")
         def __enter__(self): return self
         def __exit__(self, *args): return False
         def read(self, limit): return b"ok"
@@ -46,3 +48,5 @@ def test_audit_checks_each_set_cookie_header(monkeypatch):
     assert len(cookies) == 2
     assert cookies[0]["status"] == "PASS"
     assert cookies[1]["status"] == "REVIEW"
+    cors = next(item for item in result["findings"] if item["check"] == "CORS policy")
+    assert cors["status"] == "RISK"
