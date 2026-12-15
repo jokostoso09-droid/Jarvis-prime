@@ -1,6 +1,6 @@
 """Command line interface for JARVIS PRIME."""
 from __future__ import annotations
-import argparse, json, os, sys
+import argparse, json, sys
 from pathlib import Path
 from . import __version__
 from .database import Database
@@ -101,6 +101,8 @@ def interactive_menu():
         "15": ("modules", None, None),
         "16": ("domain-posture", "Domain", "example.org"),
         "17": ("evidence-add", "Local evidence file path", "./evidence.bin"),
+        "18": ("evidence-verify", "Local file path", "./evidence.bin"),
+        "19": ("record-add", "Record kind", "domain"),
     }
     while True:
         _banner()
@@ -112,7 +114,8 @@ def interactive_menu():
         print("  [11] CASE LIST         [12] CREATE CASE")
         print("  [13] RECORD LIST       [14] SYSTEM DOCTOR")
         print("  [15] MODULE CATALOG    [16] SPF / DMARC")
-        print("  [17] REGISTER EVIDENCE [H] COMMAND GUIDE")
+        print("  [17] REGISTER EVIDENCE [18] VERIFY HASH")
+        print("  [19] ADD INTEL RECORD   [H] COMMAND GUIDE")
         print("  [0] EXIT")
         try:
             choice = input("\nJARVIS@SEC-OPS > ").strip().lower()
@@ -131,9 +134,35 @@ def interactive_menu():
             print("Pilihan tidak dikenal. Ketik H untuk panduan.")
             continue
         command, prompt, example = actions[choice]
+        print_guide(command)
         args = [command]
-        if prompt:
-            print_guide(command)
+        if command == "evidence-verify":
+            try:
+                path = input("Local file path [./evidence.bin]: ").strip() or "./evidence.bin"
+                digest = input("Expected SHA-256: ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print("\nDibatalkan.")
+                continue
+            if not digest:
+                print("SHA-256 wajib diisi.")
+                continue
+            args.extend([path, "--sha256", digest])
+        elif command == "record-add":
+            try:
+                kind = input("Record kind [domain]: ").strip() or "domain"
+                value = input("Value: ").strip()
+                source = input("Source/provenance [manual]: ").strip() or "manual"
+                case_id = input("Case ID (opsional): ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print("\nDibatalkan.")
+                continue
+            if not value:
+                print("Value wajib diisi.")
+                continue
+            args.extend(["--kind", kind, "--value", value, "--source", source])
+            if case_id:
+                args.extend(["--case-id", case_id])
+        elif prompt:
             try:
                 value = input(f"{prompt} [{example}]: ").strip() or example
             except (EOFError, KeyboardInterrupt):
