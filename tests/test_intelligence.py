@@ -46,3 +46,37 @@ def test_ip_geolocation_rejects_private_ip_without_network():
     from jarvis_prime.intelligence import ip_intelligence
     with pytest.raises(ValueError, match="globally routable"):
         ip_intelligence("192.168.1.1")
+
+
+def test_reverse_dns_rejects_private_ip_without_network():
+    from jarvis_prime.intelligence import reverse_dns_lookup
+    with pytest.raises(ValueError, match="globally routable"):
+        reverse_dns_lookup("192.168.0.10")
+
+
+def test_reverse_dns_returns_ptr_result(monkeypatch):
+    from jarvis_prime.intelligence import reverse_dns_lookup
+    monkeypatch.setattr("jarvis_prime.intelligence.socket.gethostbyaddr",
+                        lambda value: ("dns.google", [], ["8.8.8.8"]))
+    result = reverse_dns_lookup("8.8.8.8")
+    assert result["ptr"] == "dns.google"
+    assert result["status"] == "PTR_FOUND"
+
+
+def test_domain_mail_posture_summarizes_spf_and_dmarc(monkeypatch):
+    from jarvis_prime.intelligence import domain_mail_posture
+    def fake_records(host):
+        if host.startswith("_dmarc."):
+            return {"records": {"TXT": ['"v=DMARC1; p=reject; rua=mailto:dmarc@example.org"']}}
+        return {"records": {"TXT": ['"v=spf1 include:_spf.example.org -all"']}}
+    monkeypatch.setattr("jarvis_prime.intelligence.dns_records", fake_records)
+    result = domain_mail_posture("example.org")
+    assert result["spf"]["present"] is True
+    assert result["dmarc"]["present"] is True
+    assert result["assessment"]["dmarc_enforcement"] == "ENFORCEMENT_POLICY_PRESENT"
+
+
+def test_domain_mail_posture_rejects_url():
+    from jarvis_prime.intelligence import domain_mail_posture
+    with pytest.raises(ValueError):
+        domain_mail_posture("https://example.org")
