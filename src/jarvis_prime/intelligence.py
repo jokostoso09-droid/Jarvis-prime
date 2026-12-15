@@ -207,12 +207,30 @@ def triage_indicator(value: str) -> dict:
     if re.fullmatch(r"[A-Fa-f0-9]{64}", item):
         result.update({"type": "sha256", "normalized": item.lower()})
         return result
-    parsed = urlsplit(item if "://" in item else "//" + item)
-    if parsed.hostname:
-        host = parsed.hostname.encode("idna").decode("ascii").lower().rstrip(".")
-        if len(host) > 253 or any(not part or len(part) > 63 for part in host.split(".")):
-            raise ValueError("Invalid domain or URL hostname")
-        result.update({"type": "url" if "://" in item else "domain", "normalized": item,
-                       "hostname": host})
-        return result
-    raise ValueError("Indicator must be an IP address, domain, URL, or 64-character SHA-256")
+    is_url = "://" in item
+    if is_url:
+        parsed = urlsplit(item)
+        if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
+            raise ValueError("IOC URL must use http:// or https:// and contain a hostname")
+        if parsed.username or parsed.password:
+            raise ValueError("IOC URLs with embedded credentials are not accepted")
+        try:
+            parsed.port
+        except ValueError as exc:
+            raise ValueError("IOC URL contains an invalid port") from exc
+        host_value = parsed.hostname
+    else:
+        host_value = item
+
+    try:
+        host = host_value.rstrip(".").encode("idna").decode("ascii").lower()
+    except UnicodeError as exc:
+        raise ValueError("Invalid domain name") from exc
+    labels = host.split(".")
+    label_re = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+    if (len(host) > 253 or len(labels) < 2
+            or any(not label_re.fullmatch(label) for label in labels)
+            or not labels[-1].isalpha() and not labels[-1].startswith("xn--")):
+        raise ValueError("Indicator must be a valid public-style domain, URL, IP, or 64-character SHA-256")
+    result.update({"type": "url" if is_url else "domain", "normalized": item, "hostname": host})
+    return result
