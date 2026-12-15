@@ -39,10 +39,20 @@ CI history: https://github.com/jokostoso09-droid/Jarvis-prime/actions
 - Confirm the latest documentation commits complete CI.
 - Perform a real installation and dashboard smoke test on Termux/Android ARM64.
 - Add automated API integration tests for all dashboard endpoints.
-- Continue improving report formats and case/evidence linkage.\n- Add CAA/ DNSSEC posture checks with reliable resolver semantics and tests.\n- Add provider-backed RDAP/WHOIS lookups with attribution, rate limits and clear privacy limits.
+- Continue improving report formats and case/evidence linkage.
+- Add CAA/ DNSSEC posture checks with reliable resolver semantics and tests.
+- Add provider-backed RDAP/WHOIS lookups with attribution, rate limits and clear privacy limits.
 - Add threat-intelligence provider integrations only with explicit source attribution, API-key handling and clear coverage limits.
 - Consider a native Termux package only after a maintained package recipe/repository and update process exist.
 
-## New tools added in current development batch\n\n- `jarvis-prime domain-posture example.org`: reads public TXT records at the domain and `_dmarc` name, summarizes SPF/DMARC presence and parsed DMARC policy. It does not send email or prove policy correctness.\n- `jarvis-prime reverse-dns 8.8.8.8`: looks up PTR for a public IP. PTR is not proof of ownership or identity.\n- Dashboard Domain module now includes SPF/DMARC posture; Network module accepts `ptr:8.8.8.8` for reverse lookup.\n\nThese newest changes are awaiting GitHub Actions verification.\n\n## Honest status policy
+## New tools added in current development batch
+
+- `jarvis-prime domain-posture example.org`: reads public TXT records at the domain and `_dmarc` name, summarizes SPF/DMARC presence and parsed DMARC policy. It does not send email or prove policy correctness.
+- `jarvis-prime reverse-dns 8.8.8.8`: looks up PTR for a public IP. PTR is not proof of ownership or identity.
+- Dashboard Domain module now includes SPF/DMARC posture; Network module accepts `ptr:8.8.8.8` for reverse lookup.
+
+These newest changes are awaiting GitHub Actions verification.
+
+## Honest status policy
 
 A module is not described as complete merely because it appears in the menu. Mark it ready only when its implementation exists, dependencies are detected, errors are handled, and tests cover its behavior. Provider-backed information must identify its source and timestamp. Unsupported operations must say so explicitly.
