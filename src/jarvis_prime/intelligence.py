@@ -234,3 +234,65 @@ def triage_indicator(value: str) -> dict:
         raise ValueError("Indicator must be a valid public-style domain, URL, IP, or 64-character SHA-256")
     result.update({"type": "url" if is_url else "domain", "normalized": item, "hostname": host})
     return result
+
+
+def reverse_dns_lookup(address: str) -> dict:
+    """Resolve the PTR name for a globally routable IP address."""
+    try:
+        ip = ipaddress.ip_address(address.strip())
+    except ValueError as exc:
+        raise ValueError("Provide a valid IPv4 or IPv6 address") from exc
+    if not ip.is_global:
+        raise ValueError("Reverse DNS lookup accepts globally routable IP addresses only")
+    try:
+        hostname, aliases, _ = socket.gethostbyaddr(ip.compressed)
+    except (OSError, socket.herror) as exc:
+        return {
+            "ip": ip.compressed,
+            "ptr": None,
+            "aliases": [],
+            "status": "NO_PTR_OR_LOOKUP_FAILED",
+            "detail": str(exc),
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "note": "PTR records are optional and do not prove ownership or identity.",
+        }
+    return {
+        "ip": ip.compressed,
+        "ptr": hostname.rstrip("."),
+        "aliases": aliases,
+        "status": "PTR_FOUND",
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "note": "PTR records are operator-controlled DNS data; they do not prove ownership or identity.",
+    }
+
+
+def domain_mail_posture(hostname: str) -> dict:
+    """Review public SPF and DMARC TXT policy presence without sending email."""
+    host = hostname.strip().rstrip(".").encode("idna").decode("ascii").lower()
+    if not host or len(host) > 253 or "/" in host or " " in host or "." not in host:
+        raise ValueError("Provide a valid domain name, not a URL or path")
+    apex = dns_records(host)["records"].get("TXT", [])
+    dmarc = dns_records("_dmarc." + host)["records"].get("TXT", [])
+    spf_records = [record for record in apex if "v=spf1" in record.lower()]
+    dmarc_records = [record for record in dmarc if "v=dmarc1" in record.lower()]
+    policies = []
+    for record in dmarc_records:
+        match = re.search(r"(?:^|;)\\s*p\\s*=\\s*(none|quarantine|reject)(?:;|$)", record, re.I)
+        policies.append(match.group(1).lower() if match else "UNPARSED")
+    return {
+        "domain": host,
+        "source": "Public DNS TXT records via configured resolver",
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "spf": {"present": bool(spf_records), "records": spf_records},
+        "dmarc": {"present": bool(dmarc_records), "records": dmarc_records, "policies": policies},
+        "assessment": {
+            "spf": "FOUND" if spf_records else "NOT_FOUND",
+            "dmarc": "FOUND" if dmarc_records else "NOT_FOUND",
+            "dmarc_enforcement": "ENFORCEMENT_POLICY_PRESENT" if any(p in {"quarantine", "reject"} for p in policies) else "MONITORING_OR_UNPARSED" if dmarc_records else "NOT_CONFIGURED",
+        },
+        "limitations": [
+            "DNS presence does not prove the policy is correct or fully covers all senders.",
+            "No email was sent and no mailbox was tested.",
+            "DNS results can be cached and may change after this check.",
+        ],
+    }
