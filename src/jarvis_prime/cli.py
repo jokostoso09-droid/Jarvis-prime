@@ -9,6 +9,8 @@ from .osint import dns_lookup
 from .web_audit import audit_website
 from .intelligence import dns_records, email_domain_check, image_metadata, ip_intelligence, tls_inspect, triage_indicator, reverse_dns_lookup, domain_mail_posture, dnssec_posture, rdap_lookup
 from .engine import engine_status
+from .integrations import tool_catalog, install_hints, nmap_single_host_audit
+from .workflows import assess_domain, assess_ip
 
 def _dbarg(parser):
     parser.add_argument("--db", default="data/jarvis_prime.db", help="SQLite database path")
@@ -42,7 +44,12 @@ GUIDES = {
     "evidence-add": ("Mendaftarkan file bukti lokal dengan hash SHA-256.", "jarvis-prime evidence-add ./evidence.bin --case-id 1"),
     "evidence-verify": ("Membandingkan file dengan hash SHA-256 yang diharapkan.", "jarvis-prime evidence-verify ./evidence.bin --sha256 HASH"),
     "doctor": ("Memeriksa database dan dependensi opsional.", "jarvis-prime doctor"),
-    "modules": ("Menampilkan katalog modul dan kesiapan dependensinya.", "jarvis-prime modules"),
+    "modules": ("Menampilkan katalog modul internal dan kesiapan dependensinya.", "jarvis-prime modules"),
+    "assess-domain": ("Menjalankan DNS, RDAP, DNSSEC, SPF/DMARC dan TLS dalam satu workflow.", "jarvis-prime assess-domain example.org"),
+    "assess-ip": ("Menggabungkan IP intelligence, RDAP dan reverse DNS.", "jarvis-prime assess-ip 8.8.8.8"),
+    "external-tools": ("Memeriksa program eksternal yang terdeteksi di sistem.", "jarvis-prime external-tools"),
+    "setup-tools": ("Menampilkan perintah instalasi utilitas eksternal opsional.", "jarvis-prime setup-tools"),
+    "nmap-audit": ("Inventaris satu host dengan profil Nmap konservatif dan izin eksplisit.", 'jarvis-prime nmap-audit 192.0.2.10 --authorized --confirm "I OWN OR AM AUTHORIZED"'),
 }
 
 def print_guide(tool=None):
@@ -103,6 +110,11 @@ def interactive_menu():
         "17": ("evidence-add", "Local evidence file path", "./evidence.bin"),
         "18": ("evidence-verify", "Local file path", "./evidence.bin"),
         "19": ("record-add", "Record kind", "domain"),
+        "20": ("assess-domain", "Domain", "example.org"),
+        "21": ("assess-ip", "IP address", "8.8.8.8"),
+        "22": ("external-tools", None, None),
+        "23": ("setup-tools", None, None),
+        "24": ("nmap-audit", "Authorized single host", "192.0.2.10"),
     }
     while True:
         _banner()
@@ -115,7 +127,10 @@ def interactive_menu():
         print("  [13] RECORD LIST       [14] SYSTEM DOCTOR")
         print("  [15] MODULE CATALOG    [16] SPF / DMARC")
         print("  [17] REGISTER EVIDENCE [18] VERIFY HASH")
-        print("  [19] ADD INTEL RECORD   [H] COMMAND GUIDE")
+        print("  [19] ADD INTEL RECORD   [20] DOMAIN WORKFLOW")
+        print("  [21] IP WORKFLOW        [22] EXTERNAL TOOLS")
+        print("  [23] TOOL INSTALL HINTS [24] NMAP (AUTHORIZED)")
+        print("  [H] COMMAND GUIDE")
         print("  [0] EXIT")
         try:
             choice = input("\nJARVIS@SEC-OPS > ").strip().lower()
@@ -136,7 +151,15 @@ def interactive_menu():
         command, prompt, example = actions[choice]
         print_guide(command)
         args = [command]
-        if command == "evidence-verify":
+        if command == "nmap-audit":
+            try:
+                value = input(f"{prompt} [{example}]: ").strip() or example
+                approval = input('Ketik "I OWN OR AM AUTHORIZED" untuk lanjut: ').strip()
+            except (EOFError, KeyboardInterrupt):
+                print("\\nDibatalkan.")
+                continue
+            args.extend([value, "--authorized", "--confirm", approval])
+        elif command == "evidence-verify":
             try:
                 path = input("Local file path [./evidence.bin]: ").strip() or "./evidence.bin"
                 digest = input("Expected SHA-256: ").strip()
@@ -216,6 +239,11 @@ def main(argv=None):
     rl = sub.add_parser("record-list", help="list intelligence records"); rl.add_argument("--limit", type=int, default=100); _dbarg(rl)
     ea = sub.add_parser("evidence-add", help="register a file by SHA-256"); ea.add_argument("path"); ea.add_argument("--case-id", type=int); _dbarg(ea)
     ev = sub.add_parser("evidence-verify", help="verify a file against SHA-256"); ev.add_argument("path"); ev.add_argument("--sha256", required=True)
+    ad = sub.add_parser("assess-domain", help="run DNS, RDAP, DNSSEC, mail and TLS modules together"); ad.add_argument("domain")
+    ai = sub.add_parser("assess-ip", help="run IP intelligence, RDAP and reverse DNS together"); ai.add_argument("address")
+    sub.add_parser("external-tools", help="show detected optional external utilities")
+    sub.add_parser("setup-tools", help="show OS-specific install command for optional utilities")
+    na = sub.add_parser("nmap-audit", help="conservative single-host Nmap inventory; authorized targets only"); na.add_argument("target"); na.add_argument("--authorized", action="store_true", help="confirm you have permission"); na.add_argument("--confirm", default="", help="must equal I OWN OR AM AUTHORIZED")
     args = parser.parse_args(argv)
     if args.command == "menu":
         interactive_menu(); return
@@ -223,6 +251,11 @@ def main(argv=None):
         print_guide(args.tool); return
     try:
         if args.command in ("modules", "tools"): result = engine_status()
+        elif args.command == "external-tools": result = {"external_tools": tool_catalog()}
+        elif args.command == "setup-tools": result = install_hints()
+        elif args.command == "assess-domain": result = assess_domain(args.domain)
+        elif args.command == "assess-ip": result = assess_ip(args.address)
+        elif args.command == "nmap-audit": result = nmap_single_host_audit(args.target, args.authorized, args.confirm)
         elif args.command == "dns": result = dns_lookup(args.hostname)
         elif args.command == "dns-records": result = dns_records(args.hostname)
         elif args.command == "ip-info": result = ip_intelligence(args.address)
