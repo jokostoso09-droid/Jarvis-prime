@@ -1,6 +1,7 @@
 """Command line interface for JARVIS PRIME."""
 from __future__ import annotations
 import argparse, json, os
+from pathlib import Path
 from . import __version__
 from .database import Database
 from .evidence import register_evidence, verify_evidence
@@ -34,7 +35,7 @@ def main():
     email = sub.add_parser("email-check", help="validate email syntax and domain MX only"); email.add_argument("address")
     metadata = sub.add_parser("metadata", help="read EXIF metadata from a local image"); metadata.add_argument("path")
     ioc = sub.add_parser("ioc-triage", help="normalize IP/domain/URL/SHA256 indicator"); ioc.add_argument("indicator")
-    web = sub.add_parser("web-audit", help="low-impact authorized website configuration review"); web.add_argument("url")
+    web = sub.add_parser("web-audit", help="low-impact authorized website configuration review"); web.add_argument("url"); web.add_argument("--output", help="write JSON report to this file")
     serve = sub.add_parser("serve", help="start local dashboard and API"); serve.add_argument("--host", default="127.0.0.1"); serve.add_argument("--port", type=int, default=8000)
     cc = sub.add_parser("case-create", help="create an investigation case"); cc.add_argument("--title", required=True); cc.add_argument("--notes", default=""); _dbarg(cc)
     cl = sub.add_parser("case-list", help="list investigation cases"); cl.add_argument("--limit", type=int, default=100); _dbarg(cl)
@@ -52,7 +53,13 @@ def main():
         elif args.command == "email-check": result = email_domain_check(args.address)
         elif args.command == "metadata": result = image_metadata(args.path)
         elif args.command == "ioc-triage": result = triage_indicator(args.indicator)
-        elif args.command == "web-audit": result = audit_website(args.url)
+        elif args.command == "web-audit":
+            result = audit_website(args.url)
+            if args.output:
+                output_path = Path(args.output).expanduser()
+                output_path.parent.mkdir(parents=True, exist_ok=True)
+                output_path.write_text(json.dumps(result, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
+                result["report_saved_to"] = str(output_path.resolve())
         elif args.command == "serve":
             os.environ["JARVIS_PRIME_HOST"] = args.host; os.environ["JARVIS_PRIME_PORT"] = str(args.port)
             from .server import run
