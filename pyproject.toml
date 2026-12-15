@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jarvis-prime"
-version = "0.4.0"
+version = "0.5.0"
 description = "Open-source defensive website security and digital investigation toolkit"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -12,7 +12,8 @@ dependencies = []
 
 [project.optional-dependencies]
 web = ["fastapi>=0.110", "uvicorn>=0.27"]
-test = ["pytest>=8"]
+intel = ["dnspython>=2.6", "Pillow>=10"]
+test = ["pytest>=8", "dnspython>=2.6", "Pillow>=10"]
 
 [project.scripts]
 jarvis-prime = "jarvis_prime.cli:main"
