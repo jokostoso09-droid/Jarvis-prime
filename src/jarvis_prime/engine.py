@@ -16,7 +16,9 @@ class ModuleSpec:
 
 MODULES = (
     ModuleSpec("ip-intel", "IP & Geolocation", "OSINT", "Public IP classification and approximate network geolocation/ASN.", "cli+dashboard"),
-    ModuleSpec("domain-dns", "Domain & DNS", "OSINT", "A, AAAA, MX, NS, TXT and CNAME lookups.", "cli+dashboard", ("dns",)),\n    ModuleSpec("mail-posture", "SPF & DMARC Posture", "OSINT", "Review public SPF and DMARC TXT policy presence.", "cli+dashboard", ("dns",)),\n    ModuleSpec("reverse-dns", "Reverse DNS", "OSINT", "PTR lookup for a globally routable IP address.", "cli+dashboard"),
+    ModuleSpec("domain-dns", "Domain & DNS", "OSINT", "A, AAAA, MX, NS, TXT and CNAME lookups.", "cli+dashboard", ("dns",)),
+    ModuleSpec("mail-posture", "SPF & DMARC Posture", "OSINT", "Review public SPF and DMARC TXT policy presence.", "cli+dashboard", ("dns",)),
+    ModuleSpec("reverse-dns", "Reverse DNS", "OSINT", "PTR lookup for a globally routable IP address.", "cli+dashboard"),
     ModuleSpec("tls-inspector", "TLS Inspector", "WEB_SECURITY", "One TLS handshake and certificate expiry inspection.", "cli+dashboard"),
     ModuleSpec("website-audit", "Website Security Audit", "WEB_SECURITY", "Bounded single-page HTTP security-header and cookie review.", "cli+dashboard", safety="authorized-active"),
     ModuleSpec("email-domain", "Email Domain Check", "OSINT", "Email syntax and public MX configuration; no mailbox probing.", "cli+dashboard", ("dns",)),
