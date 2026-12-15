@@ -13,12 +13,20 @@
 - Server and X-Powered-By information disclosure review.
 - Evidence-oriented JSON output with timestamp, response status, and remediation suggestions.
 - Conservative limits: one page request, 10-second timeout, maximum 1 MiB response read, and no automatic redirect following.
+- Dashboard integration through the **Domain & Website** menu.
 
 ### Passive OSINT and investigation
 - IPv4/IPv6 classification and passive DNS lookup.
 - Local URL structure parser (does not visit the URL).
 - Investigation cases, source-attributed intelligence records, and append-only audit events.
 - Digital evidence registration and SHA-256 integrity verification.
+
+### Terminal-style dashboard
+- Neon cyan/green SEC-OPS interface inspired by a terminal command center.
+- Nine numbered menu modules with input guidance and a result console.
+- Live API status, case count, and intelligence-record count.
+- IP classification, DNS lookup, and low-impact website audit are connected to working API routes.
+- Modules that still need external providers or local file access are clearly marked as guidance/manual-only; they do not fabricate results.
 
 ### Interfaces
 - CLI for Termux, Linux, macOS, Windows, and Codespaces.
@@ -102,7 +110,7 @@ Dashboard mode:
 jarvis-prime serve
 ```
 
-Then visit `http://127.0.0.1:8000`. The dashboard provides case management, intelligence records, DNS/IP checks, URL parsing, and audit history. The CLI website audit is available separately.
+Then visit `http://127.0.0.1:8000`. Select **[2] Domain & Website**, enter an authorized domain or URL, and press **JALANKAN**. The dashboard displays DNS results and the website-audit JSON report. The same dashboard also provides IP classification, case/record counters, and clearly labeled guidance for modules that are not yet automated.
 
 ## Other commands
 
@@ -132,9 +140,12 @@ python -m pytest -q
 - [x] Passive DNS and IP classification
 - [x] Initial single-page website configuration audit
 - [x] Local dashboard and JSON API
+- [x] Terminal-style responsive dashboard and website-audit API integration
 - [ ] TLS certificate expiry and protocol review
 - [ ] robots.txt and security.txt review
 - [ ] Exportable HTML/JSON/PDF assessment reports
+- [ ] External threat-intelligence provider integration
+- [ ] Automated metadata/EXIF upload and local processing workflow
 - [ ] Expanded unit and integration tests across platforms
 - [ ] Release packages and signed checksums
 
