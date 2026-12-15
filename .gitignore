@@ -25,3 +25,9 @@ reports/
 .idea/
 .DS_Store
 Thumbs.db
+
+# API credentials and generated exports
+.env
+.env.*
+!.env.example
+exports/
