@@ -13,7 +13,7 @@ BINARIES={
 PYTHON_MODULES={"rich":"rich","requests":"requests","dns":"dnspython","whois":"python-whois",
  "dotenv":"python-dotenv","pydantic":"pydantic","scapy":"scapy","yara":"yara-python",
  "aiosqlite":"aiosqlite","psutil":"psutil"}
-PIP_TOOLS=("sherlock-project","maigret","holehe","theHarvester","volatility3")
+PIP_TOOLS={"sherlock-project":"sherlock","maigret":"maigret","holehe":"holehe","theHarvester":"theHarvester","volatility3":"vol"}
 def _version(binary):
     try:
         p=subprocess.run([binary,"--version"],capture_output=True,text=True,timeout=5)
@@ -31,18 +31,19 @@ def scan_tools(db=None):
         except (ImportError,ValueError): spec=None
         result["python"][package]={"module":module,"status":"READY" if spec else "MISSING"}
         if db: db.upsert_tool(package,"Python",None,"module available" if spec else None,bool(spec))
-    for package in PIP_TOOLS:
-        name=package.lower(); path=shutil.which(name); version=_version(path) if path else None
-        result["binaries"][name]={"category":"OSINT/Forensics","path":path,"version":version,"status":"READY" if path else "MISSING"}
-        if db: db.upsert_tool(name,"OSINT/Forensics",path,version,bool(path))
+    for package,binary in PIP_TOOLS.items():
+        path=shutil.which(binary); version=_version(path) if path else None
+        result["binaries"][binary]={"category":"OSINT/Forensics","path":path,"version":version,"status":"READY" if path else "MISSING"}
+        if db: db.upsert_tool(binary,"OSINT/Forensics",path,version,bool(path))
     return result
 def install_missing_tool(tool_name):
     name=tool_name.strip().lower()
     if name in PYTHON_MODULES or name in PYTHON_MODULES.values():
         package=PYTHON_MODULES.get(name,name)
         command=[sys.executable,"-m","pip","install",package]
-    elif name in {x.lower() for x in PIP_TOOLS}:
-        package=next(x for x in PIP_TOOLS if x.lower()==name); command=[sys.executable,"-m","pip","install",package]
+    elif name in {x.lower() for x in PIP_TOOLS} or name in {x.lower() for x in PIP_TOOLS.values()}:
+        package=next((pkg for pkg,binary in PIP_TOOLS.items() if name in (pkg.lower(),binary.lower())))
+        command=[sys.executable,"-m","pip","install",package]
     elif name in BINARIES:
         package=BINARIES[name][1]
         if os.environ.get("PREFIX","").endswith("com.termux"):
