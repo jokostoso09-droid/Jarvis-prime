@@ -38,6 +38,16 @@ JARVIS PRIME is a terminal-only security operations and digital investigation to
 
 The terminal HUD, command guides, multi-module workflows, external utility discovery, and bounded Nmap/WHOIS/ExifTool adapters have been committed. GitHub Actions must complete on the latest commit before this revision is described as fully CI-verified. A real Termux device smoke test is still required.
 
+## External tools and workflows
+
+- `assess-domain`: DNS, RDAP, DNSSEC record presence, SPF/DMARC observations, and TLS in one combined report.
+- `assess-ip`: IP intelligence, RDAP, and reverse DNS in one combined report.
+- `external-tools` and `setup-tools`: detect optional Nmap, WHOIS, ExifTool, jq, and OpenSSL and show platform-specific install guidance.
+- `nmap-audit`: one-host conservative TCP inventory requiring an explicit authorization flag and exact confirmation phrase.
+- `whois` and `exiftool`: bounded external adapters for public registration text and local file metadata.
+
+Optional operating-system tools are not silently installed by the Python installer. The user reviews and runs the command from `jarvis-prime setup-tools`.
+
 ## Installation
 
 Use the GitHub installer documented in README.md and docs/INSTALL.md. The installer creates a virtual environment and a `jarvis-prime` terminal launcher. A native Termux/Kali/Homebrew package has not been published.
