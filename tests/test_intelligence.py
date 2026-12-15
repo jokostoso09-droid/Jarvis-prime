@@ -16,9 +16,17 @@ def test_ioc_triage_recognizes_sha256():
     assert result["normalized"] == digest.lower()
 
 
-def test_ioc_triage_rejects_invalid_indicator():
+@pytest.mark.parametrize("value", ["not an indicator", "localhost", "https://", "ftp://example.com", "https://user:pass@example.com", "bad..example.com"])
+def test_ioc_triage_rejects_invalid_indicator(value):
     with pytest.raises(ValueError):
-        triage_indicator("not an indicator")
+        triage_indicator(value)
+
+
+def test_ioc_triage_recognizes_domain_and_url():
+    assert triage_indicator("example.org")["type"] == "domain"
+    result = triage_indicator("https://example.org/path")
+    assert result["type"] == "url"
+    assert result["hostname"] == "example.org"
 
 
 def test_email_check_rejects_invalid_syntax_before_dns():
