@@ -128,11 +128,34 @@ def main(argv=None):
         print("Missing Python dependencies: "+", ".join(dependencies()),file=sys.stderr); return 2
     d=_imports()
     try:
-        if args.command=="scan": d["nmap_service_scan"](args.target,args.authorized,args.confirm)
-        elif args.command=="osint": d["username_search"](args.username,args.engine)
-        elif args.command=="web-audit": d["header_audit"](args.url); d["tls_inspect"](args.url)
-        elif args.command=="forensics": d["analyze_file"](args.path,args.yara_rules)
-        elif args.command=="cve": d["nvd_cve_search"](args.keyword)
+        from rich.console import Console
+        from core.database import Database
+        from core.exporter import export_sessions
+        if args.command=="scan":
+            result=d["nmap_service_scan"](args.target,args.authorized,args.confirm)
+        elif args.command=="osint":
+            result=d["username_search"](args.username,args.engine)
+        elif args.command=="web-audit":
+            result={"headers":d["header_audit"](args.url),"tls":d["tls_inspect"](args.url)}
+        elif args.command=="forensics":
+            result=d["analyze_file"](args.path,args.yara_rules)
+        elif args.command=="cve":
+            result=d["nvd_cve_search"](args.keyword)
+        elif args.command in ("assess-domain","assess-ip"):
+            from jarvis_prime.workflows import assess_domain, assess_ip
+            result=assess_domain(args.target) if args.command=="assess-domain" else assess_ip(args.target)
+        elif args.command=="export":
+            paths=export_sessions(Database(),args.directory)
+            print("Export dibuat: "+", ".join(str(path) for path in paths))
+            return 0
+        else:
+            return 2
+        db=Database()
+        target=getattr(args,"target",None) or getattr(args,"url",None) or getattr(args,"path",None) or getattr(args,"keyword",None) or getattr(args,"username",None) or "unknown"
+        db.save_session(args.command,target,"SUCCESS",__import__("json").dumps(result,ensure_ascii=False,default=str),result)
+        Console().print_json(data=result)
         return 0
-    except Exception as exc: print(f"{type(exc).__name__}: {exc}",file=sys.stderr); return 1
+    except Exception as exc:
+        print(f"{type(exc).__name__}: {exc}",file=sys.stderr)
+        return 1
 if __name__=="__main__": raise SystemExit(main())
