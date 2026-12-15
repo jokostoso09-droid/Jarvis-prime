@@ -61,6 +61,7 @@ def audit_website(url: str) -> dict:
                       method="GET")
     opener = build_opener(_NoRedirect())
     response_headers = {}
+    cookie_headers = []
     status_code = None
     body_bytes = 0
     final_url = target
@@ -69,11 +70,13 @@ def audit_website(url: str) -> dict:
         with opener.open(request, timeout=TIMEOUT) as response:
             status_code = response.status
             response_headers = {k.lower(): v for k, v in response.headers.items()}
+            cookie_headers = response.headers.get_all("Set-Cookie", []) or []
             final_url = response.geturl()
             body_bytes = len(response.read(MAX_BYTES))
     except HTTPError as exc:
         status_code = exc.code
         response_headers = {k.lower(): v for k, v in exc.headers.items()}
+        cookie_headers = exc.headers.get_all("Set-Cookie", []) or []
         final_url = exc.geturl()
     except (URLError, TimeoutError, OSError, ssl.SSLError) as exc:
         transport_error = str(exc)
@@ -119,10 +122,6 @@ def audit_website(url: str) -> dict:
         findings.append(_finding(label, "PASS" if present else "REVIEW", detail,
                                  "" if present else recommendation))
 
-    cookie_headers = []
-    for key, value in headers.items():
-        if key == "set-cookie":
-            cookie_headers.append(value)
     if not cookie_headers:
         findings.append(_finding("Cookie flags", "INFO", "No Set-Cookie header was observed in this response."))
     else:
@@ -147,7 +146,7 @@ def audit_website(url: str) -> dict:
         "target": target, "hostname": hostname,
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "http_status": status_code, "bytes_read": body_bytes,
-        "response_headers": headers, "findings": findings,
+        "response_headers": headers, "cookie_headers_observed": len(cookie_headers), "findings": findings,
         "limitations": [
             "One page request only; no crawling, form submission, authentication, fuzzing, or exploit attempts.",
             "A missing header is a review item, not proof of a vulnerability.",
