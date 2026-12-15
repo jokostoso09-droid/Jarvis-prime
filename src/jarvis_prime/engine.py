@@ -28,7 +28,6 @@ MODULES = (
     ModuleSpec("evidence-vault", "Digital Evidence", "FORENSICS", "Local SHA-256 evidence registration and verification.", "cli+database"),
     ModuleSpec("ioc-triage", "IOC Triage", "THREAT_INTEL", "IP/domain/URL/SHA-256 normalization; reputation not checked.", "cli"),
     ModuleSpec("case-management", "Case Management", "CASEWORK", "SQLite investigation cases, records and audit events.", "cli"),
-    ModuleSpec("geo-map", "Coordinate Map", "GEOINT", "Map user-provided coordinates; no device/person tracking.", "cli"),
 )
 
 def module_catalog() -> list[dict]:
