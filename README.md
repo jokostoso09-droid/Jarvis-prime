@@ -194,3 +194,25 @@ MIT — see [LICENSE](LICENSE).
 **JARVIS PRIME · Open-source defensive security & digital investigation**
 
 </div>
+
+
+## Unified Rich CLI edition
+
+A second entrypoint, jarvis, provides a unified Rich-based terminal HUD with seven menu groups: network diagnostics, web audit, OSINT, threat intelligence, digital forensics, tool health/installer, and session export.
+
+Install the available full package set on Debian/Ubuntu/Kali or Termux:
+
+    chmod +x scripts/install_full_packages.sh main.py
+    bash scripts/install_full_packages.sh
+
+Then use:
+
+    jarvis
+    jarvis --check
+    jarvis scan YOUR_AUTHORIZED_HOST --authorized --confirm "I OWN OR AM AUTHORIZED"
+    jarvis osint username_to_check
+    jarvis web-audit https://your-authorized-site.example
+    jarvis forensics ./sample.bin
+    jarvis cve "Apache HTTP Server"
+
+The unified edition persists raw output and parsed results in SQLite WAL mode and exports JSON, Markdown, or dark-mode HTML reports. Optional VirusTotal and Shodan lookups use local .env API keys; copy .env.example to .env and never commit the secret file. The full installer is best-effort: package names and availability vary by OS/repository, and unavailable optional binaries are reported as missing rather than represented as installed.
