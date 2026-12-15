@@ -57,3 +57,10 @@ def test_exiftool_reads_only_existing_local_file(monkeypatch, tmp_path):
     result = integrations.exiftool_metadata(str(path))
     assert result["gps_metadata_present"] is True
     assert result["metadata"]["SourceFile"] == "photo.jpg"
+
+
+def test_install_hints_returns_detected_tools_and_command(monkeypatch):
+    monkeypatch.setattr(integrations.platform, "system", lambda: "Darwin")
+    result = integrations.install_hints()
+    assert "brew install" in result["install_command"]
+    assert {item["key"] for item in result["tools"]} >= {"nmap", "whois", "exiftool"}
