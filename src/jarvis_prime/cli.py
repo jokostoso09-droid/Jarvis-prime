@@ -119,6 +119,7 @@ def interactive_menu():
         "24": ("nmap-audit", "Authorized single host", "192.0.2.10"),
         "25": ("whois", "Public domain or IP", "example.org"),
         "26": ("exiftool", "Local file path", "./photo.jpg"),
+        "27": ("setup-tools-install", None, None),
     }
     while True:
         _banner()
@@ -135,6 +136,7 @@ def interactive_menu():
         print("  [21] IP WORKFLOW        [22] EXTERNAL TOOLS")
         print("  [23] TOOL INSTALL HINTS [24] NMAP (AUTHORIZED)")
         print("  [25] WHOIS LOOKUP       [26] EXIFTOOL METADATA")
+        print("  [27] INSTALL OPTIONAL TOOLS (CONFIRM)")
         print("  [H] COMMAND GUIDE")
         print("  [0] EXIT")
         try:
@@ -156,7 +158,14 @@ def interactive_menu():
         command, prompt, example = actions[choice]
         print_guide(command)
         args = [command]
-        if command == "nmap-audit":
+        if command == "setup-tools-install":
+            try:
+                approval = input("Type INSTALL OPTIONAL TOOLS: ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print("\nDibatalkan.")
+                continue
+            args = ["setup-tools", "--install", "--confirm-install", approval]
+        elif command == "nmap-audit":
             try:
                 value = input(f"{prompt} [{example}]: ").strip() or example
                 approval = input('Ketik "I OWN OR AM AUTHORIZED" untuk lanjut: ').strip()
