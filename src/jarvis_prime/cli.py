@@ -9,7 +9,7 @@ from .osint import dns_lookup
 from .web_audit import audit_website
 from .intelligence import dns_records, email_domain_check, image_metadata, ip_intelligence, tls_inspect, triage_indicator, reverse_dns_lookup, domain_mail_posture, dnssec_posture, rdap_lookup
 from .engine import engine_status
-from .integrations import tool_catalog, install_hints, nmap_single_host_audit, whois_lookup, exiftool_metadata
+from .integrations import tool_catalog, install_hints, install_optional_tools, nmap_single_host_audit, whois_lookup, exiftool_metadata
 from .workflows import assess_domain, assess_ip
 
 def _dbarg(parser):
@@ -48,7 +48,7 @@ GUIDES = {
     "assess-domain": ("Menjalankan DNS, RDAP, DNSSEC, SPF/DMARC dan TLS dalam satu workflow.", "jarvis-prime assess-domain example.org"),
     "assess-ip": ("Menggabungkan IP intelligence, RDAP dan reverse DNS.", "jarvis-prime assess-ip 8.8.8.8"),
     "external-tools": ("Memeriksa program eksternal yang terdeteksi di sistem.", "jarvis-prime external-tools"),
-    "setup-tools": ("Menampilkan perintah instalasi utilitas eksternal opsional.", "jarvis-prime setup-tools"),
+    "setup-tools": ("Menampilkan perintah instalasi utilitas eksternal opsional.", "jarvis-prime setup-tools --install --confirm-install \"INSTALL OPTIONAL TOOLS\""),
     "nmap-audit": ("Inventaris satu host dengan profil Nmap konservatif dan izin eksplisit.", 'jarvis-prime nmap-audit 192.0.2.10 --authorized --confirm "I OWN OR AM AUTHORIZED"'),
     "whois": ("Lookup WHOIS domain/IP publik menggunakan utilitas sistem.", "jarvis-prime whois example.org"),
     "exiftool": ("Ekstraksi metadata file lokal menggunakan ExifTool.", "jarvis-prime exiftool ./photo.jpg"),
@@ -279,7 +279,9 @@ def main(argv=None):
     ad = sub.add_parser("assess-domain", help="run DNS, RDAP, DNSSEC, mail and TLS modules together"); ad.add_argument("domain")
     ai = sub.add_parser("assess-ip", help="run IP intelligence, RDAP and reverse DNS together"); ai.add_argument("address")
     sub.add_parser("external-tools", help="show detected optional external utilities")
-    sub.add_parser("setup-tools", help="show OS-specific install command for optional utilities")
+    setup = sub.add_parser("setup-tools", help="show or install optional external utilities")
+    setup.add_argument("--install", action="store_true", help="install optional packages using the system package manager")
+    setup.add_argument("--confirm-install", default="", help="must equal INSTALL OPTIONAL TOOLS")
     na = sub.add_parser("nmap-audit", help="conservative single-host Nmap inventory; authorized targets only"); na.add_argument("target"); na.add_argument("--authorized", action="store_true", help="confirm you have permission"); na.add_argument("--confirm", default="", help="must equal I OWN OR AM AUTHORIZED")
     wh = sub.add_parser("whois", help="bounded WHOIS lookup for a public domain or IP"); wh.add_argument("value")
     ex = sub.add_parser("exiftool", help="extract metadata from one local file using ExifTool"); ex.add_argument("path")
@@ -291,7 +293,7 @@ def main(argv=None):
     try:
         if args.command in ("modules", "tools"): result = engine_status()
         elif args.command == "external-tools": result = {"external_tools": tool_catalog()}
-        elif args.command == "setup-tools": result = install_hints()
+        elif args.command == "setup-tools": result = install_optional_tools(args.confirm_install) if args.install else install_hints()
         elif args.command == "assess-domain": result = assess_domain(args.domain)
         elif args.command == "assess-ip": result = assess_ip(args.address)
         elif args.command == "nmap-audit": result = nmap_single_host_audit(args.target, args.authorized, args.confirm)
