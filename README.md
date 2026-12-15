@@ -132,7 +132,7 @@ jarvis-prime tls-check example.org
 jarvis-prime email-check analyst@example.org
 jarvis-prime metadata ./photo.jpg
 jarvis-prime ioc-triage 8.8.8.8
-jarvis-prime web-audit https://your-authorized-domain.example
+jarvis-prime web-audit https://your-authorized-domain.example --output reports/website-audit.json
 jarvis-prime case-create --title "Authorized review" --notes "Approved scope"
 jarvis-prime case-list
 jarvis-prime record-add --kind domain --value example.org --source "Analyst note" --case-id 1
@@ -148,7 +148,7 @@ jarvis-prime evidence-verify ./evidence/sample.bin --sha256 YOUR_SHA256
 - Module registry: `/api/modules`
 - Interactive API docs: `/docs`
 
-The dashboard includes module guidance and displays real API results or explicit errors. It does not invent reputation verdicts or claim that local device files have been processed when they have not.
+Website audit results can be exported as JSON with `--output reports/website-audit.json`. The audit checks HTTPS, security headers, individual cookie flags, CORS response policy, and server disclosure.\n\nThe dashboard includes module guidance and displays real API results or explicit errors. It does not invent reputation verdicts or claim that local device files have been processed when they have not.
 
 ## Update
 
