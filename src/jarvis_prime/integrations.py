@@ -133,3 +133,41 @@ def exiftool_metadata(path: str) -> dict:
     gps = any(key.startswith("GPS") for key in metadata)
     return {"file": target.name, "tool": "exiftool", "metadata": metadata, "gps_metadata_present": gps,
             "note": "Metadata dapat dihapus atau dimanipulasi; EXIF bukan bukti tunggal lokasi/waktu pengambilan."}
+
+
+def install_optional_tools(confirmation: str = "") -> dict:
+    """Install the optional utility set only after an explicit confirmation phrase."""
+    if confirmation != "INSTALL OPTIONAL TOOLS":
+        raise ValueError('Wajib konfirmasi persis: "INSTALL OPTIONAL TOOLS".')
+    system = platform.system().lower()
+    if "com.termux" in os.environ.get("PREFIX", ""):
+        commands = [["pkg", "update", "-y"], ["pkg", "install", "-y", "nmap", "whois", "exiftool", "jq", "openssl"]]
+    elif system == "darwin":
+        if not shutil.which("brew"):
+            raise ValueError("Homebrew tidak ditemukan. Instal Homebrew terlebih dahulu.")
+        commands = [["brew", "install", "nmap", "whois", "exiftool", "jq", "openssl"]]
+    elif system == "linux":
+        try:
+            with open("/etc/os-release", encoding="utf-8") as stream: release = stream.read().lower()
+        except OSError:
+            release = ""
+        if "id=arch" in release or "id=manjaro" in release:
+            commands = [["sudo", "pacman", "-S", "--needed", "--noconfirm", "nmap", "whois", "perl-image-exiftool", "jq", "openssl"]]
+        elif any(x in release for x in ("fedora", "rhel", "centos")):
+            commands = [["sudo", "dnf", "install", "-y", "nmap", "whois", "perl-Image-ExifTool", "jq", "openssl"]]
+        else:
+            commands = [["sudo", "apt-get", "update"], ["sudo", "apt-get", "install", "-y", "nmap", "whois", "libimage-exiftool-perl", "jq", "openssl"]]
+    else:
+        raise ValueError("Platform ini belum memiliki installer otomatis; gunakan petunjuk package manager.")
+    results = []
+    for command in commands:
+        try:
+            completed = subprocess.run(command, capture_output=True, text=True, timeout=1800, check=False)
+        except subprocess.TimeoutExpired as exc:
+            raise ValueError("Instalasi paket melewati batas waktu 30 menit.") from exc
+        results.append({"command": command, "returncode": completed.returncode,
+                        "output": (completed.stdout or completed.stderr or "")[-4000:]})
+        if completed.returncode != 0:
+            raise ValueError(f"Package manager gagal ({completed.returncode}): {results[-1]['output']}")
+    return {"status": "INSTALL_COMMANDS_COMPLETED", "commands": results, "tools_after_install": tool_catalog(),
+            "note": "Sebagian paket mungkin tidak tersedia pada semua mirror atau repository. Periksa status tools di atas."}
