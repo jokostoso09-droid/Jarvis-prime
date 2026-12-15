@@ -7,7 +7,7 @@ from .database import Database
 from .evidence import register_evidence, verify_evidence
 from .osint import dns_lookup
 from .web_audit import audit_website
-from .intelligence import dns_records, email_domain_check, image_metadata, ip_intelligence, tls_inspect, triage_indicator, reverse_dns_lookup, domain_mail_posture
+from .intelligence import dns_records, email_domain_check, image_metadata, ip_intelligence, tls_inspect, triage_indicator, reverse_dns_lookup, domain_mail_posture, dnssec_posture, rdap_lookup
 from .engine import engine_status
 
 def _dbarg(parser):
@@ -35,6 +35,8 @@ def main():
     email = sub.add_parser("email-check", help="validate email syntax and domain MX only"); email.add_argument("address")
     posture = sub.add_parser("domain-posture", help="review public SPF and DMARC DNS policy"); posture.add_argument("hostname")
     ptr = sub.add_parser("reverse-dns", help="look up PTR for a public IP"); ptr.add_argument("address")
+    dnssec = sub.add_parser("dnssec-check", help="check public DS/DNSKEY record presence"); dnssec.add_argument("hostname")
+    rdap = sub.add_parser("rdap", help="look up public domain/IP registration data"); rdap.add_argument("value")
     metadata = sub.add_parser("metadata", help="read EXIF metadata from a local image"); metadata.add_argument("path")
     ioc = sub.add_parser("ioc-triage", help="normalize IP/domain/URL/SHA256 indicator"); ioc.add_argument("indicator")
     web = sub.add_parser("web-audit", help="low-impact authorized website configuration review"); web.add_argument("url"); web.add_argument("--output", help="write JSON report to this file")
@@ -55,6 +57,8 @@ def main():
         elif args.command == "email-check": result = email_domain_check(args.address)
         elif args.command == "domain-posture": result = domain_mail_posture(args.hostname)
         elif args.command == "reverse-dns": result = reverse_dns_lookup(args.address)
+        elif args.command == "dnssec-check": result = dnssec_posture(args.hostname)
+        elif args.command == "rdap": result = rdap_lookup(args.value)
         elif args.command == "metadata": result = image_metadata(args.path)
         elif args.command == "ioc-triage": result = triage_indicator(args.indicator)
         elif args.command == "web-audit":
