@@ -135,6 +135,29 @@ def audit_website(url: str) -> dict:
                 "Missing attributes: " + ", ".join(missing) if missing else "Secure, HttpOnly, and SameSite attributes observed.",
                 "Set appropriate Secure, HttpOnly, and SameSite attributes." if missing else ""))
 
+    cors_origin = headers.get("access-control-allow-origin")
+    cors_credentials = headers.get("access-control-allow-credentials", "").lower() == "true"
+    if cors_origin == "*" and cors_credentials:
+        findings.append(_finding(
+            "CORS policy", "RISK",
+            "Wildcard origin is combined with credential allowance.",
+            "Use an explicit trusted-origin allowlist and review credentialed cross-origin access."
+        ))
+    elif cors_origin == "*":
+        findings.append(_finding(
+            "CORS policy", "REVIEW",
+            "Wildcard Access-Control-Allow-Origin was observed.",
+            "Restrict allowed origins if the resource is not intentionally public."
+        ))
+    elif cors_origin:
+        findings.append(_finding(
+            "CORS policy", "INFO",
+            f"Access-Control-Allow-Origin observed: {cors_origin}",
+            "Verify the origin is intentionally trusted."
+        ))
+    else:
+        findings.append(_finding("CORS policy", "INFO", "No CORS allow-origin header observed on this response."))
+
     server = headers.get("server")
     powered = headers.get("x-powered-by")
     for name, value in (("Server banner", server), ("X-Powered-By", powered)):
