@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jarvis-prime"
-version = "0.3.0"
-description = "Modular defensive OSINT and digital investigation toolkit"
+version = "0.4.0"
+description = "Open-source defensive website security and digital investigation toolkit"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
@@ -19,6 +19,9 @@ jarvis-prime = "jarvis_prime.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+jarvis_prime = ["web/*.html"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
