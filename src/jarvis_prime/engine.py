@@ -1,7 +1,8 @@
 """JARVIS PRIME core engine: module registry and runtime capability discovery."""
 from __future__ import annotations
 from dataclasses import asdict, dataclass
-from importlib.util import find_spec\nfrom . import __version__
+from importlib.util import find_spec
+from . import __version__
 
 @dataclass(frozen=True)
 class ModuleSpec:
