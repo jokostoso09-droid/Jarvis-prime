@@ -12,7 +12,7 @@ else
   git -C "$HOME/JARVIS-PRIME" pull --ff-only
 fi
 cd "$HOME/JARVIS-PRIME"
-python -m pip install -e ".[web,test]"
+python -m pip install -e ".[web,intel,test]"
 jarvis-prime init
 echo
 echo "JARVIS PRIME siap. Jalankan: jarvis-prime serve"
