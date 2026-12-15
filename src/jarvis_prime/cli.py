@@ -9,7 +9,7 @@ from .osint import dns_lookup
 from .web_audit import audit_website
 from .intelligence import dns_records, email_domain_check, image_metadata, ip_intelligence, tls_inspect, triage_indicator, reverse_dns_lookup, domain_mail_posture, dnssec_posture, rdap_lookup
 from .engine import engine_status
-from .integrations import tool_catalog, install_hints, nmap_single_host_audit
+from .integrations import tool_catalog, install_hints, nmap_single_host_audit, whois_lookup, exiftool_metadata
 from .workflows import assess_domain, assess_ip
 
 def _dbarg(parser):
@@ -50,6 +50,8 @@ GUIDES = {
     "external-tools": ("Memeriksa program eksternal yang terdeteksi di sistem.", "jarvis-prime external-tools"),
     "setup-tools": ("Menampilkan perintah instalasi utilitas eksternal opsional.", "jarvis-prime setup-tools"),
     "nmap-audit": ("Inventaris satu host dengan profil Nmap konservatif dan izin eksplisit.", 'jarvis-prime nmap-audit 192.0.2.10 --authorized --confirm "I OWN OR AM AUTHORIZED"'),
+    "whois": ("Lookup WHOIS domain/IP publik menggunakan utilitas sistem.", "jarvis-prime whois example.org"),
+    "exiftool": ("Ekstraksi metadata file lokal menggunakan ExifTool.", "jarvis-prime exiftool ./photo.jpg"),
 }
 
 def print_guide(tool=None):
@@ -115,6 +117,8 @@ def interactive_menu():
         "22": ("external-tools", None, None),
         "23": ("setup-tools", None, None),
         "24": ("nmap-audit", "Authorized single host", "192.0.2.10"),
+        "25": ("whois", "Public domain or IP", "example.org"),
+        "26": ("exiftool", "Local file path", "./photo.jpg"),
     }
     while True:
         _banner()
@@ -130,6 +134,7 @@ def interactive_menu():
         print("  [19] ADD INTEL RECORD   [20] DOMAIN WORKFLOW")
         print("  [21] IP WORKFLOW        [22] EXTERNAL TOOLS")
         print("  [23] TOOL INSTALL HINTS [24] NMAP (AUTHORIZED)")
+        print("  [25] WHOIS LOOKUP       [26] EXIFTOOL METADATA")
         print("  [H] COMMAND GUIDE")
         print("  [0] EXIT")
         try:
@@ -276,6 +281,8 @@ def main(argv=None):
     sub.add_parser("external-tools", help="show detected optional external utilities")
     sub.add_parser("setup-tools", help="show OS-specific install command for optional utilities")
     na = sub.add_parser("nmap-audit", help="conservative single-host Nmap inventory; authorized targets only"); na.add_argument("target"); na.add_argument("--authorized", action="store_true", help="confirm you have permission"); na.add_argument("--confirm", default="", help="must equal I OWN OR AM AUTHORIZED")
+    wh = sub.add_parser("whois", help="bounded WHOIS lookup for a public domain or IP"); wh.add_argument("value")
+    ex = sub.add_parser("exiftool", help="extract metadata from one local file using ExifTool"); ex.add_argument("path")
     args = parser.parse_args(argv)
     if args.command == "menu":
         interactive_menu(); return
@@ -288,6 +295,8 @@ def main(argv=None):
         elif args.command == "assess-domain": result = assess_domain(args.domain)
         elif args.command == "assess-ip": result = assess_ip(args.address)
         elif args.command == "nmap-audit": result = nmap_single_host_audit(args.target, args.authorized, args.confirm)
+        elif args.command == "whois": result = whois_lookup(args.value)
+        elif args.command == "exiftool": result = exiftool_metadata(args.path)
         elif args.command == "dns": result = dns_lookup(args.hostname)
         elif args.command == "dns-records": result = dns_records(args.hostname)
         elif args.command == "ip-info": result = ip_intelligence(args.address)
