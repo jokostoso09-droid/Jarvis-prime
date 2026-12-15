@@ -34,7 +34,10 @@ def dashboard(): return FileResponse(WEB / "index.html")
 @app.get("/api/status")
 def status():
     return {"status":"ok","name":"JARVIS PRIME","version":__version__,"database":str(db.path),"modules":engine_status()["modules"],"engine":engine_status()["engine"]}
-@app.get("/api/modules")\ndef modules(): return engine_status()\n\n@app.get("/api/cases")
+@app.get("/api/modules")
+def modules(): return engine_status()
+
+@app.get("/api/cases")
 def cases(): return {"items":db.list_investigations(200)}
 @app.post("/api/cases", status_code=201)
 def create_case(payload: CaseInput):
